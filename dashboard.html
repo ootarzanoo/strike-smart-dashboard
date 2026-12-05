@@ -550,7 +550,7 @@
             </div>
             <div class="min-w-0">
               <div id="sidebar-user-name" class="text-xs font-bold text-slate-800 truncate">Trader Member</div>
-              <div class="text-[9px] text-slate-400 font-mono">Live Session</div>
+              <div id="sidebar-user-sub" class="text-[9px] text-slate-400 font-mono truncate">Live Session</div>
             </div>
           </div>
           <button onclick="handleLogout()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 hover:text-rose-700 text-[11px] font-bold border border-rose-200 transition-all flex items-center gap-1 active:scale-95 cursor-pointer" title="Sign Out">
@@ -2306,28 +2306,34 @@
       }
     }, 3500);
 
+    // Hydrate user profile immediately on dashboard load (before any calculation)
+    function hydrateUserProfileUI(u) {
+      if (!u) return;
+      const displayName = u.name || u.full_name || (u.email ? u.email.split('@')[0] : '') || u.phone || 'Trader';
+      const ident = u.email || u.phone || u.identifier || 'Verified';
+      const prov = u.provider || 'Cloud Account';
+
+      const sidebarName = document.getElementById('sidebar-user-name');
+      const sidebarSub = document.getElementById('sidebar-user-sub');
+      const nameEl = document.getElementById('user-name-display');
+      const userSub = document.getElementById('user-subtext');
+
+      if (sidebarName) sidebarName.innerText = displayName;
+      if (sidebarSub) sidebarSub.innerText = ident;
+      if (nameEl) nameEl.innerText = displayName;
+      if (userSub) {
+        userSub.innerHTML = `Logged in as: <strong class="text-slate-800">${displayName}</strong> (${ident}) • <span class="text-emerald-600 font-bold">${prov}</span>`;
+      }
+    }
+
     // Initial calculation and user session on page load
     window.addEventListener('DOMContentLoaded', () => {
-      calcActiveCardDeductions('algo-1');
-      calcActiveCardDeductions('algo-2');
-      calcActiveCardDeductions('algo-3');
-      recalculateSandboxTotals();
-
-      // Dynamically load Cloud user session & trade history
+      // 1. Load user session FIRST so UI updates immediately
       try {
         const rawUser = localStorage.getItem('strike_smart_user');
         if (rawUser) {
           const u = JSON.parse(rawUser);
-          const sidebarName = document.getElementById('sidebar-user-name');
-          const nameEl = document.getElementById('user-name-display');
-          const userSub = document.getElementById('user-subtext');
-          if (sidebarName && u.name) sidebarName.innerText = u.name;
-          if (nameEl && u.name) nameEl.innerText = u.name;
-          if (userSub) {
-            const ident = u.email || u.phone || u.identifier || 'Verified';
-            const prov = u.provider || 'Cloud Account';
-            userSub.innerHTML = `Logged in as: <strong class="text-slate-800">${u.name}</strong> (${ident}) • <span class="text-emerald-600 font-bold">${prov}</span>`;
-          }
+          hydrateUserProfileUI(u);
           if (typeof fetchUserTradesFromCloud === 'function' && u.uid) {
             fetchUserTradesFromCloud(u.uid).then(summary => {
               if (summary && summary.total_trades > 0) {
@@ -2336,8 +2342,31 @@
             });
           }
         }
+        if (typeof firebase !== 'undefined' && firebase.auth) {
+          firebase.auth().onAuthStateChanged((fbUser) => {
+            if (fbUser) {
+              const fbName = fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : '') || fbUser.phoneNumber || 'Trader';
+              hydrateUserProfileUI({
+                name: fbName,
+                email: fbUser.email || '',
+                phone: fbUser.phoneNumber || '',
+                provider: fbUser.email ? 'Google (Firebase)' : 'Mobile OTP (Firebase)'
+              });
+            }
+          });
+        }
       } catch (err) {
         console.warn('Session load err:', err);
+      }
+
+      // 2. Run dashboard calculations safely
+      try {
+        calcActiveCardDeductions('algo-1');
+        calcActiveCardDeductions('algo-2');
+        calcActiveCardDeductions('algo-3');
+        recalculateSandboxTotals();
+      } catch (calcErr) {
+        console.warn('Calc init notice:', calcErr);
       }
     });
 

@@ -233,8 +233,9 @@ async function handleGoogleSignIn() {
       provider.addScope('profile');
       const result = await authInstance.signInWithPopup(provider);
       const user = result.user;
+      const gName = user.displayName || (user.email ? user.email.split('@')[0] : 'Trader');
       const session = await syncOAuthUserToCloud(
-        user.displayName || 'Google Trader',
+        gName,
         user.email,
         'Google (Firebase)',
         user.uid
