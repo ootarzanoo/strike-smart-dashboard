@@ -130,6 +130,81 @@ async function syncOAuthUserToCloud(name, identifier, provider, uid = null) {
 }
 
 /**
+ * Register a new user in GCP SQLite Database (Email + Password)
+ */
+async function registerUserAccount(name, identifier, password) {
+  setAuthStatus('Creating your Strike Smart account...', false);
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, identifier, password, provider: 'Email Account' })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      setAuthStatus(data.error || 'Registration failed.', true);
+      return null;
+    }
+    const session = normalizeUserSession(data.user);
+    localStorage.setItem('strike_smart_user', JSON.stringify(session));
+    notifyTelegramLogin(session);
+    setAuthStatus('✅ Account created! Opening Dashboard...', false);
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 400);
+    return session;
+  } catch (err) {
+    // Graceful local fallback if cloud server is offline
+    const localSession = {
+      uid: 'usr_' + Date.now(),
+      name,
+      identifier,
+      email: identifier.includes('@') ? identifier : '',
+      provider: 'Email Account',
+      role: 'PRO_MEMBER',
+      capital: 200000,
+      mode: 'paper',
+      cloudSynced: false,
+      loginTime: new Date().toISOString()
+    };
+    localStorage.setItem('strike_smart_user', JSON.stringify(localSession));
+    notifyTelegramLogin(localSession);
+    setAuthStatus('✅ Account created! Opening Dashboard...', false);
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 400);
+    return localSession;
+  }
+}
+
+/**
+ * Sign in existing user via GCP SQLite Database (Email + Password)
+ */
+async function loginUserAccount(identifier, password) {
+  setAuthStatus('Signing in...', false);
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      setAuthStatus(data.error || 'Invalid email or password.', true);
+      return null;
+    }
+    const session = normalizeUserSession(data.user);
+    localStorage.setItem('strike_smart_user', JSON.stringify(session));
+    if (data.summary) {
+      localStorage.setItem('strike_smart_user_trades', JSON.stringify(data.summary));
+    }
+    notifyTelegramLogin(session);
+    setAuthStatus('✅ Welcome back! Opening Dashboard...', false);
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 400);
+    return session;
+  } catch (err) {
+    setAuthStatus('Cloud server unreachable. Please try Mobile OTP or Guest mode.', true);
+    return null;
+  }
+}
+
+/**
  * 1. Google (Gmail) Sign-In
  */
 async function handleGoogleSignIn() {
@@ -157,22 +232,20 @@ async function handleGoogleSignIn() {
     console.warn('[AUTH] Firebase popup fallback:', err.message);
   }
 
-  // Clean inline Gmail sign-in if Firebase key is not yet configured for this domain
-  const gmailBox = document.getElementById('google-manual-box');
-  if (gmailBox && gmailBox.classList.contains('hidden')) {
-    gmailBox.classList.remove('hidden');
-    setAuthStatus('Enter your Name & Gmail to continue.', false);
-    document.getElementById('google-email-input')?.focus();
-    return;
-  }
+  // If Firebase key isn't configured yet, use email from login/signup input or prompt cleanly
+  let emailVal = document.getElementById('login-email-input')?.value.trim()
+    || document.getElementById('signup-email-input')?.value.trim()
+    || '';
+  let nameVal = document.getElementById('signup-name-input')?.value.trim() || '';
 
-  const nameVal = document.getElementById('google-name-input')?.value.trim() || 'Trader';
-  const emailVal = document.getElementById('google-email-input')?.value.trim() || '';
   if (!emailVal || !emailVal.includes('@')) {
-    setAuthStatus('कृपया अपना सही Gmail / Email दर्ज करें।', true);
+    if (typeof showAuthView === 'function') showAuthView('signup');
+    setAuthStatus('Enter your Name & Gmail above, then click Create account or Google.', false);
+    document.getElementById('signup-email-input')?.focus();
     return;
   }
 
+  if (!nameVal) nameVal = emailVal.split('@')[0];
   const session = await syncOAuthUserToCloud(nameVal, emailVal, 'Google Account');
   notifyTelegramLogin(session);
   setAuthStatus('✅ Signed in with Google! Redirecting...', false);

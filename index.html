@@ -231,122 +231,223 @@
   <button onclick="guestAccess()" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Guest</button>
 </div>
 
-<!-- ============ SIGN-IN MODAL (GOOGLE & MOBILE OTP) ============ -->
-<div id="auth" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <div class="bg-white rounded-3xl p-6 sm:p-7 w-full max-w-md shadow-2xl border border-slate-100 relative">
-    <!-- Top Brand & Close -->
-    <div class="flex justify-between items-start">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-brand text-white font-black text-lg grid place-items-center shadow-md shadow-brand/30">⚡</div>
+<!-- ============ SIGN-IN / SIGN-UP / MOBILE OTP MODAL (MODERN FINTECH UI) ============ -->
+<div id="auth" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="w-full max-w-[390px] rounded-[32px] p-7 shadow-2xl border border-white/80 relative overflow-hidden" style="background: linear-gradient(165deg, #e0f2fe 0%, #eef2ff 45%, #ffffff 100%);">
+    <!-- Top Controls: Back button (shown on OTP/Signup) + Close button -->
+    <div class="flex items-center justify-between mb-2">
+      <button type="button" id="auth-back-btn" onclick="showAuthView('login')" class="invisible w-9 h-9 rounded-full bg-white/80 hover:bg-white text-slate-700 shadow-xs flex items-center justify-center transition-all" aria-label="Back">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <button type="button" onclick="closeAuth()" aria-label="Close" class="w-9 h-9 rounded-full bg-white/80 hover:bg-white text-slate-500 hover:text-slate-800 shadow-xs flex items-center justify-center text-lg leading-none transition-all">&times;</button>
+    </div>
+
+    <!-- Centered App Icon -->
+    <div class="flex justify-center mb-3">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-black text-2xl grid place-items-center shadow-lg shadow-blue-500/30">⚡</div>
+    </div>
+
+    <!-- VIEW 1: WELCOME BACK (LOG IN) -->
+    <div id="auth-view-login" class="space-y-4">
+      <div class="text-center">
+        <h2 id="authTitle" class="font-extrabold text-2xl text-slate-900 tracking-tight">Welcome Back</h2>
+        <p class="text-xs text-slate-500 mt-1">Sign in to access all the smart features</p>
+      </div>
+
+      <form onsubmit="event.preventDefault(); submitLoginView();" class="space-y-3 pt-1">
         <div>
-          <h2 id="authTitle" class="font-extrabold text-lg text-slate-900 leading-tight">Sign in to Strike Smart</h2>
-          <p class="text-xs text-slate-500">Protected by Google Firebase &amp; Cloud Sync</p>
-        </div>
-      </div>
-      <button onclick="closeAuth()" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-lg leading-none transition-colors">&times;</button>
-    </div>
-
-    <!-- Clean Segmented Tabs: Google vs Mobile OTP -->
-    <div class="mt-5 grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl text-xs font-bold">
-      <button type="button" id="auth-tab-google" onclick="switchAuthTab('google')" class="py-2.5 rounded-xl bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5 transition-all">
-        <span>Google Account</span>
-      </button>
-      <button type="button" id="auth-tab-mobile" onclick="switchAuthTab('mobile')" class="py-2.5 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all">
-        <span>📱 Mobile OTP</span>
-      </button>
-    </div>
-
-    <!-- TAB 1: GOOGLE SIGN-IN -->
-    <div id="auth-panel-google" class="mt-5 space-y-3">
-      <button type="button" onclick="handleGoogleSignIn()" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-800 font-bold text-sm shadow-xs flex items-center justify-center gap-3 active:scale-95 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
-
-      <!-- Clean Gmail Quick-Connect Fields (shown if popup needs manual Gmail) -->
-      <div id="google-manual-box" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
-        <input id="google-name-input" type="text" placeholder="Your Name (e.g. Rahul Verma)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand">
-        <input id="google-email-input" type="email" placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand">
-        <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2.5 rounded-xl bg-brand text-white font-bold text-sm hover:bg-blue-700 transition-all">Verify Gmail &amp; Continue</button>
-      </div>
-
-      <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-100 text-[11px] text-slate-600 leading-relaxed">
-        ⚡ Instant access to <strong>Paper Simulator (₹2,00,000)</strong>, live Nifty/Sensex signals, and your personal strategy P&amp;L history.
-      </div>
-    </div>
-
-    <!-- TAB 2: MOBILE OTP LOGIN -->
-    <div id="auth-panel-mobile" class="hidden mt-5 space-y-3">
-      <div id="stepPhone" class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Your Name (Optional)</label>
-          <input id="mobile-name-input" type="text" placeholder="e.g. Deepak Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1 ml-1">Email address</label>
+          <input id="login-email-input" type="text" required placeholder="example@gmail.com" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition-all">
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Mobile Number</label>
-          <div class="flex items-center gap-2">
-            <span class="px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-mono font-bold text-slate-700 select-none">🇮🇳 +91</span>
-            <input id="phone-number-input" type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:border-brand">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1 ml-1">Password</label>
+          <div class="relative">
+            <input id="login-password-input" type="password" required minlength="4" placeholder="Enter your password" class="w-full px-4 py-3 pr-11 rounded-2xl bg-white/90 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition-all">
+            <button type="button" onclick="togglePw('login-password-input')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm" title="Show/Hide Password">👁️</button>
           </div>
         </div>
-        <button type="button" onclick="handleSendMobileOtp()" class="w-full py-3 rounded-2xl bg-brand text-white font-bold text-sm shadow-md shadow-brand/20 hover:bg-blue-700 active:scale-95 transition-all">
-          Send 6-Digit OTP &rarr;
+
+        <div class="flex items-center justify-between text-[11px] px-1">
+          <label class="inline-flex items-center gap-1.5 text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+            <span>Remember me</span>
+          </label>
+          <button type="button" onclick="showAuthView('mobile')" class="font-semibold text-slate-600 hover:text-blue-600">Login with OTP?</button>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-600/30 active:scale-[0.98] transition-all">
+          Log in
+        </button>
+      </form>
+
+      <div class="flex items-center gap-3 pt-1">
+        <div class="h-px bg-slate-200/80 flex-1"></div>
+        <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Or continue with</span>
+        <div class="h-px bg-slate-200/80 flex-1"></div>
+      </div>
+
+      <!-- Circular Social / Quick Auth Buttons -->
+      <div class="flex items-center justify-center gap-4">
+        <button type="button" onclick="handleGoogleQuickStart()" title="Sign in with Google" class="w-11 h-11 rounded-full bg-white hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center active:scale-95 transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+        </button>
+        <button type="button" onclick="showAuthView('mobile')" title="Sign in with Mobile OTP" class="w-11 h-11 rounded-full bg-white hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center text-lg active:scale-95 transition-all">
+          📱
+        </button>
+        <button type="button" onclick="handleDemoLogin()" title="1-Click Guest Simulator" class="w-11 h-11 rounded-full bg-white hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center text-base active:scale-95 transition-all">
+          ⚡
         </button>
       </div>
 
-      <div id="phone-step-2" class="hidden space-y-3">
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-          <div class="flex justify-between items-center text-xs text-slate-500 mb-2">
-            <span>OTP sent to <strong id="otp-sent-target" class="font-mono text-brand">+91 ...</strong></span>
-            <button type="button" onclick="document.getElementById('phone-step-2').classList.add('hidden'); document.getElementById('stepPhone').classList.remove('hidden');" class="text-[11px] text-brand font-bold hover:underline">Change</button>
-          </div>
-          <input id="otp-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="• • • • • •" class="w-full text-center tracking-[0.5em] font-mono font-bold text-lg py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-brand bg-white">
+      <p class="text-center text-xs text-slate-500 pt-1">
+        Don't have an account? <button type="button" onclick="showAuthView('signup')" class="font-bold text-slate-900 hover:text-blue-600 underline-offset-2 hover:underline">Sign up</button>
+      </p>
+    </div>
+
+    <!-- VIEW 2: CREATE YOUR ACCOUNT (SIGN UP) -->
+    <div id="auth-view-signup" class="hidden space-y-4">
+      <div class="text-center">
+        <h2 class="font-extrabold text-2xl text-slate-900 tracking-tight">Create Your Account</h2>
+        <p class="text-xs text-slate-500 mt-1">Create your account to explore exciting features</p>
+      </div>
+
+      <form onsubmit="event.preventDefault(); submitSignupView();" class="space-y-3 pt-1">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1 ml-1">Full name</label>
+          <input id="signup-name-input" type="text" required placeholder="Rahul Verma" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition-all">
         </div>
-        <button type="button" onclick="handleVerifyMobileOtp()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md active:scale-95 transition-all">
-          ✅ Verify OTP &amp; Open Dashboard
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1 ml-1">Email address</label>
+          <input id="signup-email-input" type="email" required placeholder="example@gmail.com" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition-all">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1 ml-1">Password</label>
+          <div class="relative">
+            <input id="signup-password-input" type="password" required minlength="4" placeholder="Create password (min 4 chars)" class="w-full px-4 py-3 pr-11 rounded-2xl bg-white/90 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition-all">
+            <button type="button" onclick="togglePw('signup-password-input')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm" title="Show/Hide Password">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-600/30 active:scale-[0.98] transition-all">
+          Create account
+        </button>
+      </form>
+
+      <div class="flex items-center justify-center gap-4 pt-1">
+        <button type="button" onclick="handleGoogleQuickStart()" title="Sign up with Google" class="w-11 h-11 rounded-full bg-white hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center active:scale-95 transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+        </button>
+        <button type="button" onclick="showAuthView('mobile')" title="Sign up with Mobile OTP" class="w-11 h-11 rounded-full bg-white hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center text-lg active:scale-95 transition-all">
+          📱
+        </button>
+      </div>
+
+      <p class="text-center text-xs text-slate-500 pt-1">
+        Already have an account? <button type="button" onclick="showAuthView('login')" class="font-bold text-slate-900 hover:text-blue-600 underline-offset-2 hover:underline">Sign in</button>
+      </p>
+    </div>
+
+    <!-- VIEW 3: WHAT'S YOUR NUMBER? (MOBILE OTP) -->
+    <div id="auth-view-mobile" class="hidden space-y-4">
+      <div class="text-center">
+        <h2 class="font-extrabold text-2xl text-slate-900 tracking-tight">What's Your Number?</h2>
+        <p class="text-xs text-slate-500 mt-1 max-w-[260px] mx-auto">Your phone number helps verify your identity and keep your account secure.</p>
+      </div>
+
+      <div id="stepPhone" class="space-y-3 pt-1">
+        <div class="flex items-center gap-2">
+          <div class="px-3.5 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm font-mono font-bold text-slate-700 flex items-center gap-1.5 select-none shadow-2xs">
+            <span>🇮🇳</span>
+            <span>+91</span>
+          </div>
+          <input id="phone-number-input" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter your number" class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm font-mono text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition-all">
+        </div>
+
+        <div class="flex items-center gap-3 py-1">
+          <div class="h-px bg-slate-200/80 flex-1"></div>
+          <span class="text-[11px] font-semibold text-slate-400">Or</span>
+          <div class="h-px bg-slate-200/80 flex-1"></div>
+        </div>
+
+        <button type="button" onclick="handleGoogleQuickStart()" class="w-full py-3 px-4 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs shadow-xs flex items-center justify-center gap-2.5 active:scale-[0.98] transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+
+        <button type="button" onclick="handleSendMobileOtp()" class="w-full py-3.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-600/30 active:scale-[0.98] transition-all">
+          Send OTP
+        </button>
+      </div>
+
+      <div id="phone-step-2" class="hidden space-y-3 pt-1">
+        <div class="p-4 rounded-2xl bg-white/90 border border-slate-200">
+          <div class="flex justify-between items-center text-xs text-slate-500 mb-2">
+            <span>OTP sent to <strong id="otp-sent-target" class="font-mono text-blue-600">+91 ...</strong></span>
+            <button type="button" onclick="document.getElementById('phone-step-2').classList.add('hidden'); document.getElementById('stepPhone').classList.remove('hidden');" class="text-[11px] text-blue-600 font-bold hover:underline">Edit</button>
+          </div>
+          <input id="otp-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="• • • • • •" class="w-full text-center tracking-[0.5em] font-mono font-bold text-xl py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500 bg-slate-50">
+        </div>
+        <button type="button" onclick="handleVerifyMobileOtp()" class="w-full py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition-all">
+          Verify &amp; Continue
         </button>
       </div>
     </div>
 
     <div id="recaptcha-container"></div>
     <p id="auth-status-message" class="text-xs text-center mt-3 min-h-4"></p>
-
-    <div class="flex items-center gap-3 my-3">
-      <div class="h-px bg-slate-200 flex-1"></div>
-      <span class="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Or</span>
-      <div class="h-px bg-slate-200 flex-1"></div>
-    </div>
-
-    <button type="button" onclick="handleDemoLogin()" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs active:scale-95 transition-all">
-      ⚡ Try as Guest (Paper Simulator)
-    </button>
   </div>
 </div>
 <script>
-function switchAuthTab(tab) {
-  const gTab = document.getElementById('auth-tab-google');
-  const mTab = document.getElementById('auth-tab-mobile');
-  const gPanel = document.getElementById('auth-panel-google');
-  const mPanel = document.getElementById('auth-panel-mobile');
-  if (tab === 'mobile') {
-    mTab?.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
-    mTab?.classList.remove('text-slate-500');
-    gTab?.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
-    gTab?.classList.add('text-slate-500');
-    mPanel?.classList.remove('hidden');
-    gPanel?.classList.add('hidden');
-  } else {
-    gTab?.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
-    gTab?.classList.remove('text-slate-500');
-    mTab?.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
-    mTab?.classList.add('text-slate-500');
-    gPanel?.classList.remove('hidden');
-    mPanel?.classList.add('hidden');
+function showAuthView(view) {
+  const views = ['login', 'signup', 'mobile'];
+  views.forEach(v => {
+    const el = document.getElementById('auth-view-' + v);
+    if (el) el.classList.toggle('hidden', v !== view);
+  });
+  const backBtn = document.getElementById('auth-back-btn');
+  if (backBtn) backBtn.classList.toggle('invisible', view === 'login');
+  const statusEl = document.getElementById('auth-status-message');
+  if (statusEl) statusEl.innerText = '';
+}
+function togglePw(id) {
+  const el = document.getElementById(id);
+  if (el) el.type = (el.type === 'password') ? 'text' : 'password';
+}
+async function submitLoginView() {
+  const email = document.getElementById('login-email-input')?.value.trim() || '';
+  const pw = document.getElementById('login-password-input')?.value || '';
+  if (!email || !pw) return;
+  if (typeof loginUserAccount === 'function') {
+    await loginUserAccount(email, pw);
+  }
+}
+async function submitSignupView() {
+  const name = document.getElementById('signup-name-input')?.value.trim() || '';
+  const email = document.getElementById('signup-email-input')?.value.trim() || '';
+  const pw = document.getElementById('signup-password-input')?.value || '';
+  if (!name || !email || !pw) return;
+  if (typeof registerUserAccount === 'function') {
+    await registerUserAccount(name, email, pw);
+  }
+}
+async function handleGoogleQuickStart() {
+  if (typeof handleGoogleSignIn === 'function') {
+    await handleGoogleSignIn();
   }
 }
 </script>
