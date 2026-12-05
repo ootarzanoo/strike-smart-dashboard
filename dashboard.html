@@ -1232,61 +1232,16 @@
           </div>
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 z-10 w-full md:w-auto">
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 text-center min-w-[160px] shadow-lg shadow-black/20">
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 text-center min-w-[180px] shadow-lg shadow-black/20">
               <span class="text-[10px] uppercase font-bold text-blue-200 block">Virtual Balance</span>
-              <span id="sandbox-funds-display" class="text-2xl font-black font-mono text-white">₹2,00,000</span>
+              <span id="sandbox-funds-display" class="text-2xl font-black font-mono text-white">₹7,00,000</span>
               <span class="text-[10px] text-emerald-300 block font-bold mt-0.5">● Active Demo Funds</span>
             </div>
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/20 space-y-2">
-              <div class="flex items-center gap-2">
-                <input id="custom-fund-input" type="number" min="10000" step="50000" value="700000" placeholder="e.g. 700000" class="w-32 px-3 py-2 rounded-xl bg-white text-slate-900 font-mono font-bold text-xs focus:outline-none">
-                <button onclick="setCustomVirtualFunds()" class="px-4 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-900 rounded-xl text-xs font-black transition-all shadow-md active:scale-95 whitespace-nowrap">
-                  Set Fund
-                </button>
-              </div>
-              <div class="flex items-center gap-1.5 text-[10px] font-mono">
-                <button onclick="setCustomVirtualFunds(200000)" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">₹2L</button>
-                <button onclick="setCustomVirtualFunds(500000)" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">₹5L</button>
-                <button onclick="setCustomVirtualFunds(700000)" class="px-2 py-0.5 rounded-lg bg-emerald-400/30 hover:bg-emerald-400/50 text-emerald-200 font-bold border border-emerald-300/40">₹7L</button>
-                <button onclick="setCustomVirtualFunds(1000000)" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">₹10L</button>
-              </div>
+            <div id="low-fund-replenish-box" class="hidden">
+              <button onclick="refillDefaultVirtualFund()" class="px-5 py-3.5 bg-emerald-400 hover:bg-emerald-300 text-slate-900 rounded-2xl text-xs font-black tracking-tight transition-all shadow-lg shadow-emerald-500/30 active:scale-95 whitespace-nowrap">
+                🔄 Refill ₹7,00,000 Fund
+              </button>
             </div>
-          </div>
-        </div>
-
-        <!-- 3-Step Guided Onboarding & Functional Paper Trade Launcher -->
-        <div class="bg-white rounded-[24px] p-5 shadow-sm border border-blue-100 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Step-by-Step Paper Trading</span>
-              <h3 class="font-black text-slate-900 text-sm mt-1.5">1. Set Your Fund (e.g. ₹7,00,000) &rarr; 2. Launch Strategy Trade &rarr; 3. Track Net P&amp;L</h3>
-            </div>
-            <span class="text-[11px] font-mono text-slate-500 bg-slate-50 px-3 py-1 rounded-xl border border-slate-200">Futures Charges: ₹1,000 / Lot</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Strategy</label>
-              <select id="guided-strategy-select" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800">
-                <option value="Nifty Velocity Pro (5m)|NIFTY 29DEC26 FUT|65|150000|25800">Nifty Velocity Pro (5m) • 1 Lot = ₹1.5L</option>
-                <option value="Sensex Titan Alpha (5m)|SENSEX DEC FUT|10|125000|84950">Sensex Titan Alpha (5m) • 1 Lot = ₹1.25L</option>
-                <option value="Nifty Bull Surge (CE)|NIFTY 26000 CE|65|30000|145">Nifty Bull Surge (CE) • 1 Lot = ₹30K</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Side</label>
-              <select id="guided-side-select" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800">
-                <option value="BUY">BUY (Long)</option>
-                <option value="SELL">SELL (Short)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Lots</label>
-              <input id="guided-lots-input" type="number" min="1" max="20" value="1" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono font-bold text-slate-800">
-            </div>
-            <button onclick="executeGuidedPaperTrade()" class="w-full py-2.5 px-4 bg-[#3b5bfd] hover:bg-blue-600 text-white rounded-xl text-xs font-black transition-all shadow-md shadow-blue-500/20 active:scale-95">
-              ⚡ Execute Paper Trade
-            </button>
           </div>
         </div>
 
@@ -1434,168 +1389,9 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 font-mono" id="sandbox-trades-tbody">
-                <!-- Trade 1: Straddle Active -->
-                <tr id="sb-trade-row-1" data-status="ACTIVE" data-strategy="STRADDLE" class="hover:bg-slate-50/70 transition-colors">
-                  <td class="py-3.5 pl-4 font-sans font-bold text-slate-800 whitespace-nowrap">
-                    BANKNIFTY 26NOV 51200 CE/PE
-                    <div class="text-[10px] text-slate-400 font-normal">9:20 AM BankNifty Short Straddle</div>
-                  </td>
-                  <td class="py-3.5 px-3 font-sans whitespace-nowrap"><span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">SELL STRADDLE</span></td>
-                  <td class="py-3.5 px-3 text-center font-sans whitespace-nowrap" id="sb-status-badge-1">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      🟢 ACTIVE
-                    </span>
-                  </td>
-                  <td class="py-3.5 px-3 text-center font-bold text-blue-600 whitespace-nowrap">1 Lot (15 Qty)</td>
-                  <td class="py-3.5 px-3 text-right text-slate-700 whitespace-nowrap">₹320.00</td>
-                  <td class="py-3.5 px-3 text-right text-slate-400 whitespace-nowrap" id="sb-exit-1">-- (Open)</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap" id="sb-ltp-1">₹268.00</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap" id="sb-gross-1">+₹5,400.00</td>
-                  <td class="py-3.5 px-3 text-right text-red-500 font-bold whitespace-nowrap" id="sb-tax-1">-₹82.50</td>
-                  <td class="py-3.5 px-3 text-right font-black text-emerald-600 text-sm whitespace-nowrap" id="sb-net-1">+₹5,317.50</td>
-                  <td class="py-3.5 pr-4 text-center font-sans whitespace-nowrap">
-                    <button onclick="squareOffSandboxTrade('1')" id="sb-action-btn-1" class="px-3 py-1.5 bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-200 text-slate-600 rounded-xl text-[10px] font-bold transition-colors">
-                      Square-Off
-                    </button>
-                  </td>
-                </tr>
-
-                <!-- Trade 2: ORB Cash Active -->
-                <tr id="sb-trade-row-2" data-status="ACTIVE" data-strategy="ORB" class="hover:bg-slate-50/70 transition-colors">
-                  <td class="py-3.5 pl-4 font-sans font-bold text-slate-800 whitespace-nowrap">
-                    RELIANCE (EQ Cash)
-                    <div class="text-[10px] text-slate-400 font-normal">15-Min ORB + VWAP Breakout</div>
-                  </td>
-                  <td class="py-3.5 px-3 font-sans whitespace-nowrap"><span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">INTRADAY BUY</span></td>
-                  <td class="py-3.5 px-3 text-center font-sans whitespace-nowrap" id="sb-status-badge-2">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      🟢 ACTIVE
-                    </span>
-                  </td>
-                  <td class="py-3.5 px-3 text-center font-bold text-blue-600 whitespace-nowrap">1x (100 Qty)</td>
-                  <td class="py-3.5 px-3 text-right text-slate-700 whitespace-nowrap">₹1,260.00</td>
-                  <td class="py-3.5 px-3 text-right text-slate-400 whitespace-nowrap" id="sb-exit-2">-- (Open)</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap" id="sb-ltp-2">₹1,292.50</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap" id="sb-gross-2">+₹3,250.00</td>
-                  <td class="py-3.5 px-3 text-right text-red-500 font-bold whitespace-nowrap" id="sb-tax-2">-₹48.20</td>
-                  <td class="py-3.5 px-3 text-right font-black text-emerald-600 text-sm whitespace-nowrap" id="sb-net-2">+₹3,201.80</td>
-                  <td class="py-3.5 pr-4 text-center font-sans whitespace-nowrap">
-                    <button onclick="squareOffSandboxTrade('2')" id="sb-action-btn-2" class="px-3 py-1.5 bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-200 text-slate-600 rounded-xl text-[10px] font-bold transition-colors">
-                      Square-Off
-                    </button>
-                  </td>
-                </tr>
-
-                <!-- Trade 3: CPR Scalper Active -->
-                <tr id="sb-trade-row-3" data-status="ACTIVE" data-strategy="SCALPER" class="hover:bg-slate-50/70 transition-colors">
-                  <td class="py-3.5 pl-4 font-sans font-bold text-slate-800 whitespace-nowrap">
-                    BANKNIFTY 51400 CE
-                    <div class="text-[10px] text-slate-400 font-normal">BankNifty CPR Scalper</div>
-                  </td>
-                  <td class="py-3.5 px-3 font-sans whitespace-nowrap"><span class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-[10px]">OPTION BUY</span></td>
-                  <td class="py-3.5 px-3 text-center font-sans whitespace-nowrap" id="sb-status-badge-3">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      🟢 ACTIVE
-                    </span>
-                  </td>
-                  <td class="py-3.5 px-3 text-center font-bold text-blue-600 whitespace-nowrap">2 Lots (30 Qty)</td>
-                  <td class="py-3.5 px-3 text-right text-slate-700 whitespace-nowrap">₹185.00</td>
-                  <td class="py-3.5 px-3 text-right text-slate-400 whitespace-nowrap" id="sb-exit-3">-- (Open)</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap" id="sb-ltp-3">₹212.00</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap" id="sb-gross-3">+₹810.00</td>
-                  <td class="py-3.5 px-3 text-right text-red-500 font-bold whitespace-nowrap" id="sb-tax-3">-₹54.90</td>
-                  <td class="py-3.5 px-3 text-right font-black text-emerald-600 text-sm whitespace-nowrap" id="sb-net-3">+₹755.10</td>
-                  <td class="py-3.5 pr-4 text-center font-sans whitespace-nowrap">
-                    <button onclick="squareOffSandboxTrade('3')" id="sb-action-btn-3" class="px-3 py-1.5 bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-200 text-slate-600 rounded-xl text-[10px] font-bold transition-colors">
-                      Square-Off
-                    </button>
-                  </td>
-                </tr>
-
-                <!-- Trade 4: Closed - TARGET HIT -->
-                <tr id="sb-trade-row-4" data-status="CLOSED" data-strategy="EXPIRY" class="bg-slate-50/50 hover:bg-slate-50 transition-colors opacity-85">
-                  <td class="py-3.5 pl-4 font-sans font-bold text-slate-700 whitespace-nowrap">
-                    NIFTY 24200 PE (Expiry Scalp)
-                    <div class="text-[10px] text-slate-400 font-normal">Nifty Expiry Momentum Scalp</div>
-                  </td>
-                  <td class="py-3.5 px-3 font-sans whitespace-nowrap"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">OPTION BUY</span></td>
-                  <td class="py-3.5 px-3 text-center font-sans whitespace-nowrap" id="sb-status-badge-4">
-                    <div class="inline-flex flex-col items-center">
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        🏁 SQUARE OFF
-                      </span>
-                      <span class="text-[9px] font-bold text-emerald-600 mt-0.5">🎯 Target Hit</span>
-                    </div>
-                  </td>
-                  <td class="py-3.5 px-3 text-center font-bold text-slate-500 whitespace-nowrap">2 Lots (50 Qty)</td>
-                  <td class="py-3.5 px-3 text-right text-slate-500 whitespace-nowrap">₹42.50</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap" id="sb-exit-4">₹72.00</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-slate-500 whitespace-nowrap" id="sb-ltp-4">₹72.00</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap">+₹1,475.00</td>
-                  <td class="py-3.5 px-3 text-right text-red-500 font-bold whitespace-nowrap">-₹55.00</td>
-                  <td class="py-3.5 px-3 text-right font-black text-emerald-600 text-sm whitespace-nowrap">+₹1,420.00</td>
-                  <td class="py-3.5 pr-4 text-center font-sans whitespace-nowrap">
-                    <span class="px-2.5 py-1 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-xl border border-slate-200">
-                      Square Off ✓
-                    </span>
-                  </td>
-                </tr>
-
-                <!-- Trade 5: Closed - TRAILING SL HIT -->
-                <tr id="sb-trade-row-5" data-status="CLOSED" data-strategy="SCALPER" class="bg-slate-50/50 hover:bg-slate-50 transition-colors opacity-85">
-                  <td class="py-3.5 pl-4 font-sans font-bold text-slate-700 whitespace-nowrap">
-                    BANKNIFTY 51100 CE (CPR Scalp)
-                    <div class="text-[10px] text-slate-400 font-normal">BankNifty CPR Scalper</div>
-                  </td>
-                  <td class="py-3.5 px-3 font-sans whitespace-nowrap"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">OPTION BUY</span></td>
-                  <td class="py-3.5 px-3 text-center font-sans whitespace-nowrap" id="sb-status-badge-5">
-                    <div class="inline-flex flex-col items-center">
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                        🏁 SQUARE OFF
-                      </span>
-                      <span class="text-[9px] font-bold text-blue-600 mt-0.5">🛡️ Trailing SL Hit</span>
-                    </div>
-                  </td>
-                  <td class="py-3.5 px-3 text-center font-bold text-slate-500 whitespace-nowrap">1 Lot (15 Qty)</td>
-                  <td class="py-3.5 px-3 text-right text-slate-500 whitespace-nowrap">₹940.00</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-blue-600 whitespace-nowrap" id="sb-exit-5">₹982.00</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-slate-500 whitespace-nowrap" id="sb-ltp-5">₹978.00</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap">+₹1,320.00</td>
-                  <td class="py-3.5 px-3 text-right text-red-500 font-bold whitespace-nowrap">-₹60.00</td>
-                  <td class="py-3.5 px-3 text-right font-black text-emerald-600 text-sm whitespace-nowrap">+₹1,260.00</td>
-                  <td class="py-3.5 pr-4 text-center font-sans whitespace-nowrap">
-                    <span class="px-2.5 py-1 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-xl border border-slate-200">
-                      Square Off ✓
-                    </span>
-                  </td>
-                </tr>
-
-                <!-- Trade 6: Closed - SL HIT -->
-                <tr id="sb-trade-row-6" data-status="CLOSED" data-strategy="ORB" class="bg-slate-50/50 hover:bg-slate-50 transition-colors opacity-85">
-                  <td class="py-3.5 pl-4 font-sans font-bold text-slate-700 whitespace-nowrap">
-                    TATASTEEL (EQ Cash Breakout)
-                    <div class="text-[10px] text-slate-400 font-normal">15-Min ORB + VWAP Breakout</div>
-                  </td>
-                  <td class="py-3.5 px-3 font-sans whitespace-nowrap"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">INTRADAY BUY</span></td>
-                  <td class="py-3.5 px-3 text-center font-sans whitespace-nowrap" id="sb-status-badge-6">
-                    <div class="inline-flex flex-col items-center">
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                        🏁 SQUARE OFF
-                      </span>
-                      <span class="text-[9px] font-bold text-rose-600 mt-0.5">🛑 SL Hit</span>
-                    </div>
-                  </td>
-                  <td class="py-3.5 px-3 text-center font-bold text-slate-500 whitespace-nowrap">100 Qty</td>
-                  <td class="py-3.5 px-3 text-right text-slate-500 whitespace-nowrap">₹172.00</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-rose-600 whitespace-nowrap" id="sb-exit-6">₹165.00</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-slate-500 whitespace-nowrap" id="sb-ltp-6">₹164.50</td>
-                  <td class="py-3.5 px-3 text-right font-bold text-rose-600 whitespace-nowrap">-₹700.00</td>
-                  <td class="py-3.5 px-3 text-right text-red-500 font-bold whitespace-nowrap">-₹42.00</td>
-                  <td class="py-3.5 px-3 text-right font-black text-rose-600 text-sm whitespace-nowrap">-₹742.00</td>
-                  <td class="py-3.5 pr-4 text-center font-sans whitespace-nowrap">
-                    <span class="px-2.5 py-1 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-xl border border-slate-200">
-                      Square Off ✓
-                    </span>
+                <tr id="sb-empty-row">
+                  <td colspan="8" class="py-8 text-center text-xs text-slate-400 font-sans">
+                    No active positions yet. Turn ON strategies in <strong>Active Algos</strong> to simulate trades on your ₹7,00,000 virtual fund.
                   </td>
                 </tr>
               </tbody>
@@ -2310,95 +2106,84 @@
       }
     }
 
-    let currentVirtualBalance = 200000;
+    let currentVirtualBalance = 700000;
     function applyVirtualBalanceUI(newBal) {
       currentVirtualBalance = Math.max(0, Math.round(Number(newBal) || 0));
       const formatted = `₹${currentVirtualBalance.toLocaleString('en-IN')}`;
-      const sbEl = document.getElementById('sandbox-funds-display');
-      if (sbEl) sbEl.innerText = formatted;
-      const sideEl = document.getElementById('sidebar-fund-value');
-      if (sideEl) sideEl.innerText = formatted;
-      const customInp = document.getElementById('custom-fund-input');
-      if (customInp) customInp.value = currentVirtualBalance;
-      const portVal = document.getElementById('metric-p-value');
-      if (portVal) portVal.innerText = formatted;
-      const freeMarginEl = document.getElementById('sandbox-margin-free');
-      if (freeMarginEl) freeMarginEl.innerText = formatted;
+      const lakhsStr = `₹${(currentVirtualBalance / 100000).toFixed(2)}L`;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+
+      // Balance & Margin displays
+      setTxt('sandbox-funds-display', formatted);
+      setTxt('sidebar-fund-value', formatted);
+      setTxt('metric-p-value', formatted);
+      setTxt('metric-p-sub-fund', `Virtual Fund: ${lakhsStr}`);
+      setTxt('metric-p-sub-gain', '₹0.00 Net');
+      setTxt('metric-p-badge', 'Paper Fund Active');
+
+      // Clear Overview dummy boxes
+      setTxt('metric-win-badge', '0% Win Rate');
+      setTxt('metric-gross-gain', '₹0.00');
+      setTxt('metric-gross-loss', '₹0.00');
+      setTxt('metric-trades-count', '0 Trades');
+      setTxt('metric-trades-wins', '0 Wins');
+      setTxt('metric-tax-value', '₹0.00');
+      setTxt('metric-tax-broker', 'Broker: ₹0.00');
+      setTxt('metric-tax-stt', 'STT: ₹0.00');
+      setTxt('metric-tax-govt', 'Govt: ₹0.00');
+      setTxt('metric-net-value', '₹0.00');
+      setTxt('metric-net-roi', 'ROI: 0.00%');
+
+      // Deployment donut & cash
+      setTxt('deploy-total-text', `Total Portfolio: ${formatted}`);
+      setTxt('deploy-center-val', lakhsStr);
+      setTxt('deploy-margin-val', '₹0 (0%)');
+      setTxt('deploy-cash-val', `${formatted} (100%)`);
+      const cm = document.getElementById('deploy-circle-margin');
+      const cc = document.getElementById('deploy-circle-cash');
+      if (cm) cm.setAttribute('stroke-dashoffset', '264');
+      if (cc) cc.setAttribute('stroke-dashoffset', '0');
+
+      // Clear Overview active algo rows
+      setTxt('algo-item-sub-1', 'Standby • 0 Trades');
+      setTxt('algo-item-brok-1', '₹0.00');
+      setTxt('algo-item-net-1', '₹0.00');
+      setTxt('algo-item-sub-2', 'Standby • 0 Trades');
+      setTxt('algo-item-brok-2', '₹0.00');
+      setTxt('algo-item-net-2', '₹0.00');
+
+      // RMS 3% limit based on current balance
+      const maxSl = Math.round(currentVirtualBalance * 0.03);
+      setTxt('rms-shield-limit', `3.0% (₹${maxSl.toLocaleString('en-IN')} Max SL)`);
+      const rmsBar = document.getElementById('rms-progress-bar');
+      if (rmsBar) rmsBar.style.width = '0%';
+
+      // Clear Sandbox stat boxes
+      setTxt('sandbox-margin-used', '₹0');
+      setTxt('sandbox-margin-pct', '0% Used');
+      setTxt('sandbox-margin-free', formatted);
+      setTxt('sandbox-gross-pnl', '₹0.00');
+      setTxt('sandbox-deductions', '₹0.00');
+      setTxt('sandbox-net-pnl', '₹0.00');
+
+      // Show Refill button ONLY when balance drops to/around ₹2,00,000
+      const refillBox = document.getElementById('low-fund-replenish-box');
+      if (refillBox) {
+        if (currentVirtualBalance <= 200000) {
+          refillBox.classList.remove('hidden');
+        } else {
+          refillBox.classList.add('hidden');
+        }
+      }
     }
 
-    function setCustomVirtualFunds(presetAmount = null) {
-      const inp = document.getElementById('custom-fund-input');
-      const amount = presetAmount !== null ? presetAmount : (parseFloat(inp?.value) || 0);
-      if (amount < 10000) {
-        alert('कृपया कम से कम ₹10,000 वर्चुअल फंड दर्ज करें।');
-        return;
-      }
-      applyVirtualBalanceUI(amount);
+    function refillDefaultVirtualFund() {
+      applyVirtualBalanceUI(700000);
       if (typeof syncUserCapitalToCloud === 'function') {
-        syncUserCapitalToCloud(amount);
+        syncUserCapitalToCloud(700000);
       }
-      alert(`✅ आपका वर्चुअल फंड अब ठीक ₹${amount.toLocaleString('en-IN')} सेट कर दिया गया है!`);
-    }
-
-    let guidedTradeSeq = 100;
-    function executeGuidedPaperTrade() {
-      const stratRaw = document.getElementById('guided-strategy-select')?.value || 'Nifty Velocity Pro (5m)|NIFTY 29DEC26 FUT|65|150000|25800';
-      const [stratName, symbol, lotSizeStr, marginPerLotStr, basePriceStr] = stratRaw.split('|');
-      const side = document.getElementById('guided-side-select')?.value || 'BUY';
-      const lots = Math.max(1, parseInt(document.getElementById('guided-lots-input')?.value) || 1);
-      const lotSize = parseInt(lotSizeStr) || 65;
-      const reqMargin = lots * (parseFloat(marginPerLotStr) || 150000);
-      const entryPx = parseFloat(basePriceStr) || 25800;
-
-      if (reqMargin > currentVirtualBalance) {
-        alert(`⚠️ अपर्याप्त मार्जिन! इस ट्रेड के लिए ₹${reqMargin.toLocaleString('en-IN')} चाहिए, जबकि आपका फंड ₹${currentVirtualBalance.toLocaleString('en-IN')} है।`);
-        return;
-      }
-
-      guidedTradeSeq += 1;
-      const rowId = `g${guidedTradeSeq}`;
-      const isFut = symbol.includes('FUT');
-      const estCharges = isFut ? (lots * 1000) : (40 + lots * 80);
-      const tbody = document.getElementById('sandbox-trades-tbody');
-      if (tbody) {
-        const tr = document.createElement('tr');
-        tr.id = `sb-trade-row-${rowId}`;
-        tr.setAttribute('data-status', 'ACTIVE');
-        tr.setAttribute('data-strategy', stratName);
-        tr.setAttribute('data-symbol', symbol);
-        tr.setAttribute('data-side', side);
-        tr.className = 'hover:bg-blue-50/40 transition-colors bg-blue-50/20';
-        tr.innerHTML = `
-          <td class="py-3.5 px-3"><span class="font-bold text-slate-800">${stratName}</span><br><span class="text-[10px] text-slate-400">${symbol} • ${lots} Lot (${lots * lotSize} Qty)</span></td>
-          <td class="py-3.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${side === 'BUY' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${side}</span></td>
-          <td id="sb-entry-${rowId}" class="py-3.5 px-3 text-right font-bold text-slate-700">₹${entryPx.toFixed(2)}</td>
-          <td id="sb-ltp-${rowId}" class="py-3.5 px-3 text-right font-bold text-blue-600">₹${(entryPx + (side === 'BUY' ? 18 : -18)).toFixed(2)}</td>
-          <td id="sb-exit-${rowId}" class="py-3.5 px-3 text-right text-slate-400">--</td>
-          <td id="sb-pnl-${rowId}" class="py-3.5 px-3 text-right font-bold text-emerald-600">+₹${((18 * lots * lotSize) - estCharges).toLocaleString('en-IN')}</td>
-          <td id="sb-status-badge-${rowId}" class="py-3.5 px-3 text-center"><span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ACTIVE</span></td>
-          <td class="py-3.5 px-3 text-center"><button id="sb-action-btn-${rowId}" onclick="squareOffSandboxTrade('${rowId}')" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-[10px] font-bold">Square Off</button></td>
-        `;
-        tbody.prepend(tr);
-      }
-
-      if (typeof syncUserTradeToCloud === 'function') {
-        syncUserTradeToCloud({
-          strategy_name: stratName,
-          symbol: symbol,
-          side: side,
-          lots: lots,
-          lot_size: lotSize,
-          entry_price: entryPx,
-          charges_inr: estCharges,
-          mode: 'paper',
-          status: 'OPEN'
-        });
-      }
-      alert(`🚀 Paper Trade Executed: ${side} ${lots} Lot ${symbol} @ ₹${entryPx} (Est. Charges: ₹${estCharges.toLocaleString('en-IN')})`);
-    }
-
-    function addSandboxVirtualFunds(amount = 200000) {
-      setCustomVirtualFunds(amount);
+      alert('✅ आपका वर्चुअल फंड ₹7,00,000 पर रीसेट कर दिया गया है!');
     }
 
     // Real-Time Simulation Price Ticker (updates LTP subtly every 3 seconds)
@@ -2449,9 +2234,7 @@
         if (rawUser) {
           const u = JSON.parse(rawUser);
           hydrateUserProfileUI(u);
-          if (u.capital) {
-            applyVirtualBalanceUI(u.capital);
-          }
+          applyVirtualBalanceUI(u.capital || 700000);
           // First-login automatic redirect to Paper Trading Sandbox so user learns the flow
           const onboardKey = 'ss_onboarded_' + (u.uid || 'guest');
           if (!localStorage.getItem(onboardKey)) {
