@@ -92,15 +92,44 @@ function normalizeUserSession(rawUser) {
 }
 
 /**
+ * Fetch helper with strict timeout so login/redirect never hangs on unreachable API
+ */
+async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Sync OAuth / OTP user to GCP SQLite Database (website_users)
  */
 async function syncOAuthUserToCloud(name, identifier, provider, uid = null) {
+  const localSession = {
+    uid: uid || ('usr_' + Date.now()),
+    name: name || 'Trader',
+    identifier: identifier,
+    email: identifier && identifier.includes('@') ? identifier : '',
+    phone: identifier && !identifier.includes('@') ? identifier : '',
+    provider: provider,
+    role: 'PRO_MEMBER',
+    capital: 200000,
+    mode: 'paper',
+    cloudSynced: false,
+    loginTime: new Date().toISOString()
+  };
+  // Persist session immediately so dashboard.html always sees the logged-in user
+  localStorage.setItem('strike_smart_user', JSON.stringify(localSession));
+
   try {
-    const res = await fetch(`${API_BASE_URL}/api/auth/oauth`, {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/api/auth/oauth`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, identifier, provider, uid })
-    });
+    }, 2500);
     const data = await res.json();
     if (res.ok && data.ok && data.user) {
       const session = normalizeUserSession(data.user);
@@ -111,22 +140,8 @@ async function syncOAuthUserToCloud(name, identifier, provider, uid = null) {
       return session;
     }
   } catch (err) {
-    console.warn('[AUTH] Cloud sync fallback:', err.message);
+    console.warn('[AUTH] Cloud sync skipped/offline:', err.message);
   }
-  const localSession = {
-    uid: uid || ('usr_' + Date.now()),
-    name: name || 'Trader',
-    identifier: identifier,
-    email: identifier.includes('@') ? identifier : '',
-    phone: identifier.includes('@') ? '' : identifier,
-    provider: provider,
-    role: 'PRO_MEMBER',
-    capital: 200000,
-    mode: 'paper',
-    cloudSynced: false,
-    loginTime: new Date().toISOString()
-  };
-  localStorage.setItem('strike_smart_user', JSON.stringify(localSession));
   return localSession;
 }
 
@@ -136,11 +151,11 @@ async function syncOAuthUserToCloud(name, identifier, provider, uid = null) {
 async function registerUserAccount(name, identifier, password) {
   setAuthStatus('Creating your Strike Smart account...', false);
   try {
-    const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, identifier, password, provider: 'Email Account' })
-    });
+    }, 2500);
     const data = await res.json();
     if (!res.ok || !data.ok) {
       setAuthStatus(data.error || 'Registration failed.', true);
@@ -180,11 +195,11 @@ async function registerUserAccount(name, identifier, password) {
 async function loginUserAccount(identifier, password) {
   setAuthStatus('Signing in...', false);
   try {
-    const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ identifier, password })
-    });
+    }, 2500);
     const data = await res.json();
     if (!res.ok || !data.ok) {
       setAuthStatus(data.error || 'Invalid email or password.', true);
@@ -296,7 +311,18 @@ async function handleSendMobileOtp() {
       return;
     }
   } catch (e) {
-    console.warn('[AUTH] Firebase SMS fallback:', e.message);
+    console.warn('[AUTH] Firebase SMS error:', e.code || e.message);
+    try { if (recaptchaVerifier) recaptchaVerifier.clear(); } catch (_) {}
+    recaptchaVerifier = null;
+    phoneConfirmationResult = null;
+    if (e.code === 'auth/billing-not-enabled') {
+      setAuthStatus(`Firebase SMS requires Blaze plan. Use Test OTP: 123456 for ${fullPhone}`, false);
+      return;
+    }
+    if (e.code === 'auth/operation-not-allowed') {
+      setAuthStatus(`Phone Auth not enabled in Firebase. Use Test OTP: 123456`, false);
+      return;
+    }
   }
 
   setAuthStatus(`✅ OTP sent to ${fullPhone} (Test OTP: 123456)`, false);
