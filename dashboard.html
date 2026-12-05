@@ -9,6 +9,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
   <script src="auth.js"></script>
   <style>
     body {
@@ -441,17 +442,12 @@
               <span>Dashboard</span>
             </button>
 
-            <button onclick="switchTab('tab-active-algos', this)" class="nav-btn w-full text-left text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold transition-all">
+            <button onclick="switchTab('tab-my-strategies', this)" class="nav-btn w-full text-left text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold transition-all">
               <div class="flex items-center gap-3">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                <span>Active Algos</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>My Strategies</span>
               </div>
-              <span id="active-badge" class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">2 Live</span>
-            </button>
-
-            <button onclick="switchTab('tab-my-strategies', this)" class="nav-btn w-full text-left text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              <span>My Strategies</span>
+              <span id="active-badge" class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">ON / OFF</span>
             </button>
 
 
@@ -466,6 +462,11 @@
             <button onclick="switchTab('tab-trade-ledger', this)" class="nav-btn w-full text-left text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
               <span>Trade Ledger</span>
+            </button>
+
+            <button onclick="switchTab('tab-live-chart', this)" class="nav-btn w-full text-left text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+              <span>Live Charts</span>
             </button>
           </nav>
         </div>
@@ -587,7 +588,7 @@
         <button onclick="switchTab('tab-overview', this); syncMobileQuickTabs('tab-overview')" class="mobile-q-tab px-3 py-1.5 rounded-xl bg-[#3b5bfd] text-white shadow-sm flex items-center gap-1.5 transition-all flex-shrink-0" data-tab="tab-overview">
           <span>📊</span><span>Dashboard</span>
         </button>
-        <button onclick="switchTab('tab-active-algos', this); syncMobileQuickTabs('tab-active-algos')" class="mobile-q-tab px-3 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5 transition-all flex-shrink-0" data-tab="tab-active-algos">
+        <button onclick="switchTab('tab-my-strategies', this); syncMobileQuickTabs('tab-my-strategies')" class="mobile-q-tab px-3 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5 transition-all flex-shrink-0" data-tab="tab-my-strategies">
           <span>⚡</span><span>Active Algos</span>
         </button>
         <button onclick="switchTab('tab-sandbox-engine', this); syncMobileQuickTabs('tab-sandbox-engine')" class="mobile-q-tab px-3 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5 transition-all flex-shrink-0" data-tab="tab-sandbox-engine">
@@ -742,7 +743,7 @@
                 <h3 id="overview-algos-title" class="font-bold text-slate-900 text-base">Your Active Algorithms (Paper Sim)</h3>
                 <p id="overview-algos-desc" class="text-xs text-slate-400">Strategies currently active in simulator mode</p>
               </div>
-              <button onclick="switchTab('tab-active-algos')" class="text-xs font-bold text-[#3b5bfd] hover:underline">
+              <button onclick="switchTab('tab-my-strategies')" class="text-xs font-bold text-[#3b5bfd] hover:underline">
                 View Detailed Controls →
               </button>
             </div>
@@ -930,7 +931,7 @@
               <tbody class="divide-y divide-slate-100 font-mono" id="sandbox-trades-tbody">
                 <tr id="sb-empty-row">
                   <td colspan="8" class="py-8 text-center text-xs text-slate-400 font-sans">
-                    No active positions yet. Turn ON strategies in <strong>Active Algos</strong> to simulate trades on your ₹7,00,000 virtual fund.
+                    No active positions yet. Select strategies from <strong>All Strategies (7)</strong> and turn them ON in <strong>My Strategies</strong> to simulate trades on your ₹7,00,000 virtual fund.
                   </td>
                 </tr>
               </tbody>
@@ -1184,7 +1185,7 @@
             <div>
               <h2 class="text-lg font-black text-slate-900">My Selected Strategies</h2>
               <p class="text-xs text-slate-400 mt-0.5">
-                Every strategy in your personal bucket. The <strong class="text-emerald-600">Run Toggle</strong> controls simulated order execution in Paper Mode.
+                Every strategy in your personal bucket. Use the <strong class="text-emerald-600">Run Toggle</strong> to pause/start or <strong>Remove</strong> to clear it.
               </p>
             </div>
             <button onclick="switchTab('tab-all-strategies')" class="px-4 py-2 bg-[#3b5bfd] hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-md">
@@ -1198,172 +1199,85 @@
                 <tr class="border-b border-slate-100 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
                   <th class="pb-3 pl-2">Strategy Name</th>
                   <th class="pb-3">Segment</th>
-                  <th class="pb-3">Capital Sizing</th>
+                  <th class="pb-3">Min Capital / Lot</th>
                   <th class="pb-3 text-center">Run Toggle</th>
                   <th class="pb-3 text-center">Status</th>
-                  <th class="pb-3 text-right">Trades</th>
-                  <th class="pb-3 text-right">Net In-Hand</th>
+                  <th class="pb-3 text-center pr-2">Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 font-mono">
-                <tr class="hover:bg-slate-50/70 transition-colors">
-                  <td class="py-4 pl-2 font-sans font-bold text-slate-800">
-                    15-Min ORB + VWAP Breakout
-                    <div class="text-[10px] text-slate-400 font-normal">Opening range breakout with volume confirmation</div>
-                  </td>
-                  <td class="py-4 font-sans"><span class="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Equity Cash</span></td>
-                  <td class="py-4 text-slate-700">
-                    <div class="flex items-center gap-1.5 font-sans">
-                      <button onclick="adjustTableLots('row-1', -1, 50000, 'x')" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-700 text-xs">-</button>
-                      <span id="row-1-lots-text" class="font-mono font-bold text-xs text-slate-800">1x (₹50k)</span>
-                      <button onclick="adjustTableLots('row-1', 1, 50000, 'x')" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-700 text-xs">+</button>
-                    </div>
-                  </td>
-                  <td class="py-4 text-center">
-                    <button onclick="toggleTableRowAlgo(this)" class="w-11 h-6 inline-flex items-center rounded-full p-1 bg-emerald-500 shadow-md shadow-emerald-500/30 transition-all duration-300">
-                      <div class="bg-white w-4 h-4 rounded-full shadow-md transform translate-x-6 transition-transform duration-300"></div>
-                    </button>
-                  </td>
-                  <td class="py-4 text-center font-sans">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      🟢 ACTIVE
-                    </span>
-                  </td>
-                  <td class="py-4 text-right text-slate-600">14</td>
-                  <td class="py-4 text-right font-black text-emerald-600">+₹16,090</td>
-                </tr>
-
-                <tr class="hover:bg-slate-50/70 transition-colors">
-                  <td class="py-4 pl-2 font-sans font-bold text-slate-800">
-                    9:20 AM BankNifty Short Straddle
-                    <div class="text-[10px] text-slate-400 font-normal">Delta-neutral decay capture with 25% individual leg SL</div>
-                  </td>
-                  <td class="py-4 font-sans"><span class="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Option Selling</span></td>
-                  <td class="py-4 text-slate-700">
-                    <div class="flex items-center gap-1.5 font-sans">
-                      <button onclick="adjustTableLots('row-2', -1, 150000, 'Lot')" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-700 text-xs">-</button>
-                      <span id="row-2-lots-text" class="font-mono font-bold text-xs text-blue-600">1 Lot (₹1.5L)</span>
-                      <button onclick="adjustTableLots('row-2', 1, 150000, 'Lot')" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-700 text-xs">+</button>
-                    </div>
-                  </td>
-                  <td class="py-4 text-center">
-                    <button onclick="toggleTableRowAlgo(this)" class="w-11 h-6 inline-flex items-center rounded-full p-1 bg-emerald-500 shadow-md shadow-emerald-500/30 transition-all duration-300">
-                      <div class="bg-white w-4 h-4 rounded-full shadow-md transform translate-x-6 transition-transform duration-300"></div>
-                    </button>
-                  </td>
-                  <td class="py-4 text-center font-sans">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      🟢 ACTIVE
-                    </span>
-                  </td>
-                  <td class="py-4 text-right text-slate-600">16</td>
-                  <td class="py-4 text-right font-black text-emerald-600">+₹25,620</td>
-                </tr>
-
-                <tr class="hover:bg-slate-50/70 transition-colors opacity-75">
-                  <td class="py-4 pl-2 font-sans font-bold text-slate-800">
-                    Nifty Trend Momentum Futures
-                    <div class="text-[10px] text-slate-400 font-normal">Supertrend + EMA cross directional index futures algorithm</div>
-                  </td>
-                  <td class="py-4 font-sans"><span class="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Index Futures</span></td>
-                  <td class="py-4 text-slate-700">
-                    <div class="flex items-center gap-1.5 font-sans">
-                      <button onclick="adjustTableLots('row-3', -1, 120000, 'Lot')" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-700 text-xs">-</button>
-                      <span id="row-3-lots-text" class="font-mono font-bold text-xs text-slate-600">1 Lot (₹1.2L)</span>
-                      <button onclick="adjustTableLots('row-3', 1, 120000, 'Lot')" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-700 text-xs">+</button>
-                    </div>
-                  </td>
-                  <td class="py-4 text-center">
-                    <button onclick="toggleTableRowAlgo(this)" class="w-11 h-6 inline-flex items-center rounded-full p-1 bg-red-500 shadow-md shadow-red-500/30 transition-all duration-300">
-                      <div class="bg-white w-4 h-4 rounded-full shadow-md transform translate-x-0 transition-transform duration-300"></div>
-                    </button>
-                  </td>
-                  <td class="py-4 text-center font-sans">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                      🔴 OFF
-                    </span>
-                  </td>
-                  <td class="py-4 text-right text-slate-600">0</td>
-                  <td class="py-4 text-right font-black text-slate-500">₹0.00</td>
-                </tr>
+              <tbody id="my-strategies-tbody" class="divide-y divide-slate-100 font-mono">
+                <!-- Rendered dynamically via renderMyStrategiesUI() -->
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- ===================================================================== -->
-      <!-- DEDICATED TAB: PAPER TRADING SANDBOX ENGINE (NO BROKER REQUIRED)     -->
-      <!-- ===================================================================== -->
             <!-- TAB 4: ALL 7 STRATEGIES -->
       <div id="tab-all-strategies" class="tab-content space-y-6">
         <div class="bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-5">
           <div>
             <h2 class="text-lg font-black text-slate-900">All 7 Algorithmic Strategies</h2>
             <p class="text-xs text-slate-400 mt-0.5">
-              Verified institutional strategies available in your Paper Trading Simulator.
+              Verified institutional strategies available in your Paper Trading Simulator. (Futures Min: ₹2,00,000 • Options Buying Min: ₹50,000)
             </p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div class="p-5 rounded-2xl border border-blue-200 bg-blue-50/30 flex flex-col justify-between">
-              <div>
-                <span class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border">Equity Cash</span>
-                <h4 class="font-bold text-slate-900 text-sm mt-3">15-Min ORB + VWAP Breakout</h4>
-                <p class="text-[11px] text-slate-400 mt-1">High-momentum breakout with volume confirmation</p>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
-                  <span>Min: ₹50,000</span>
-                  <span class="text-emerald-600 font-bold">Win: 71.4%</span>
-                </div>
-              </div>
-              <button onclick="showToast('Strategy already active in My Strategies', 'info'); switchTab('tab-my-strategies');" class="mt-4 w-full py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold transition-all cursor-pointer">✓ Added in My Strategies</button>
-            </div>
-
-            <div class="p-5 rounded-2xl border border-blue-200 bg-blue-50/30 flex flex-col justify-between">
-              <div>
-                <span class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border">Option Selling</span>
-                <h4 class="font-bold text-slate-900 text-sm mt-3">9:20 AM BankNifty Short Straddle</h4>
-                <p class="text-[11px] text-slate-400 mt-1">Delta-neutral decay capture with individual 25% SL</p>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
-                  <span>Min: ₹1,50,000</span>
-                  <span class="text-emerald-600 font-bold">Win: 68.8%</span>
-                </div>
-              </div>
-              <button onclick="showToast('Strategy already active in My Strategies', 'info'); switchTab('tab-my-strategies');" class="mt-4 w-full py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold transition-all cursor-pointer">✓ Added in My Strategies</button>
-            </div>
-
-            <div class="p-5 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between">
-              <div>
-                <span class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border">Option Buying</span>
-                <h4 class="font-bold text-slate-900 text-sm mt-3">BankNifty CPR Scalper</h4>
-                <p class="text-[11px] text-slate-400 mt-1">Central pivot range intraday scalp for impulse moves</p>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
-                  <span>Min: ₹50,000</span>
-                  <span class="text-emerald-600 font-bold">Win: 64.2%</span>
-                </div>
-              </div>
-              <button onclick="this.innerHTML='✓ Added in My Strategies'; this.className='mt-4 w-full py-2 bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold transition-all'; showToast('BankNifty CPR Scalper added to Active Algos!', 'success');" class="mt-4 w-full py-2 bg-[#3b5bfd] hover:bg-blue-600 active:scale-95 text-white rounded-xl text-xs font-bold shadow transition-all cursor-pointer">+ Add to My Strategies</button>
-            </div>
+          <div id="all-strategies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Rendered dynamically via renderAllStrategiesUI() -->
           </div>
         </div>
       </div>
 
       <!-- TAB 5: TRADE LEDGER -->
       <div id="tab-trade-ledger" class="tab-content space-y-6">
-        <div class="bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h3 class="font-bold text-slate-900 text-base">Trade Ledger</h3>
-              <p class="text-xs text-slate-400">Default view: Last 7 Days trades. Toggle below for full month history.</p>
+              <h3 class="font-bold text-slate-900 text-base">Strategy Performance &amp; Trade Ledger</h3>
+              <p class="text-xs text-slate-400">Daily, Weekly, Monthly &amp; Yearly P&amp;L report (Real vs Paper simulation with ₹1,000/lot Futures charges)</p>
             </div>
-            
-            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
-              <button onclick="filterLedger('7days')" id="btn-7days" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow">
-                Last 7 Days (Default)
-              </button>
-              <button onclick="filterLedger('fullmonth')" id="btn-fullmonth" class="px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900">
-                Full Month (Nov)
-              </button>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- Strategy Filter Dropdown -->
+              <select id="ledger-strategy-filter" onchange="loadStrategyAnalytics()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
+                <option value="ALL">All Strategies (7)</option>
+                <option value="Nifty Velocity Pro">Nifty Velocity Pro (5m)</option>
+                <option value="Sensex Titan Alpha">Sensex Titan Alpha</option>
+                <option value="Sensex Bull Strike">Sensex Bull Strike (CE)</option>
+                <option value="Sensex Bear Shield">Sensex Bear Shield (PE)</option>
+                <option value="Nifty Bull Surge">Nifty Bull Surge (CE)</option>
+                <option value="Nifty Bear Hunt">Nifty Bear Hunt (PE)</option>
+                <option value="Sensex Expiry Zero-Hero">Sensex Expiry Zero-Hero</option>
+              </select>
+
+              <!-- Period Buttons: Daily / Weekly / Monthly / Yearly -->
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+                <button onclick="filterLedger('daily', this)" class="ledger-period-btn px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900">Daily</button>
+                <button onclick="filterLedger('weekly', this)" class="ledger-period-btn px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow">Weekly</button>
+                <button onclick="filterLedger('monthly', this)" class="ledger-period-btn px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900">Monthly</button>
+                <button onclick="filterLedger('yearly', this)" class="ledger-period-btn px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900">Yearly</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Card Strategy Analytics Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Total Trades</span>
+              <span id="ledger-stat-trades" class="text-lg font-black font-mono text-slate-900">0</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Win Rate</span>
+              <span id="ledger-stat-winrate" class="text-lg font-black font-mono text-blue-600">0%</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Est. Charges</span>
+              <span id="ledger-stat-charges" class="text-lg font-black font-mono text-rose-500">₹0.00</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/70">
+              <span class="text-[10px] font-bold text-emerald-700 uppercase block">Net Realized P&amp;L</span>
+              <span id="ledger-stat-net" class="text-lg font-black font-mono text-emerald-700">₹0.00</span>
             </div>
           </div>
 
@@ -1371,63 +1285,118 @@
             <table class="w-full text-left text-xs">
               <thead>
                 <tr class="border-b border-slate-100 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
-                  <th class="pb-3 pl-2">Date</th>
-                  <th class="pb-3">Strategies</th>
-                  <th class="pb-3 text-center">Trades</th>
-                  <th class="pb-3 text-right">Gross P&L</th>
-                  <th class="pb-3 text-right">Brokerage</th>
-                  <th class="pb-3 text-right">Net Realized</th>
+                  <th class="pb-3 pl-2">Date / Time</th>
+                  <th class="pb-3">Strategy</th>
+                  <th class="pb-3 text-center">Side</th>
+                  <th class="pb-3 text-right">Entry</th>
+                  <th class="pb-3 text-right">Exit</th>
+                  <th class="pb-3 text-right">Charges</th>
+                  <th class="pb-3 text-right">Net P&amp;L</th>
                   <th class="pb-3 text-center pr-2">Status</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 font-mono" id="ledger-body">
                 <tr>
-                  <td class="py-3 pl-2 font-sans font-bold text-slate-800">24 Nov 2026</td>
-                  <td class="py-3 font-sans text-slate-600">9:20 Straddle + 15m ORB</td>
-                  <td class="py-3 text-center font-bold">2</td>
-                  <td class="py-3 text-right font-bold text-emerald-600">+₹5,120</td>
-                  <td class="py-3 text-right text-red-500 font-bold">-₹100</td>
-                  <td class="py-3 text-right font-black text-emerald-600">+₹5,020</td>
-                  <td class="py-3 text-center pr-2 font-sans"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">WIN</span></td>
-                </tr>
-                <tr>
-                  <td class="py-3 pl-2 font-sans font-bold text-slate-800">21 Nov 2026</td>
-                  <td class="py-3 font-sans text-slate-600">15-Min ORB Cash</td>
-                  <td class="py-3 text-center font-bold">1</td>
-                  <td class="py-3 text-right font-bold text-emerald-600">+₹3,200</td>
-                  <td class="py-3 text-right text-red-500 font-bold">-₹40</td>
-                  <td class="py-3 text-right font-black text-emerald-600">+₹3,160</td>
-                  <td class="py-3 text-center pr-2 font-sans"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">WIN</span></td>
-                </tr>
-                <tr>
-                  <td class="py-3 pl-2 font-sans font-bold text-slate-800">20 Nov 2026</td>
-                  <td class="py-3 font-sans text-slate-600">9:20 Straddle</td>
-                  <td class="py-3 text-center font-bold">2</td>
-                  <td class="py-3 text-right font-bold text-red-500">-₹2,100</td>
-                  <td class="py-3 text-right text-red-500 font-bold">-₹80</td>
-                  <td class="py-3 text-right font-black text-red-500">-₹2,180</td>
-                  <td class="py-3 text-center pr-2 font-sans"><span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 font-bold text-[10px]">LOSS</span></td>
-                </tr>
-                <tr>
-                  <td class="py-3 pl-2 font-sans font-bold text-slate-800">19 Nov 2026</td>
-                  <td class="py-3 font-sans text-slate-600">Crude Oil Momentum</td>
-                  <td class="py-3 text-center font-bold">1</td>
-                  <td class="py-3 text-right font-bold text-emerald-600">+₹4,500</td>
-                  <td class="py-3 text-right text-red-500 font-bold">-₹60</td>
-                  <td class="py-3 text-right font-black text-emerald-600">+₹4,440</td>
-                  <td class="py-3 text-center pr-2 font-sans"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">WIN</span></td>
-                </tr>
-                <tr>
-                  <td class="py-3 pl-2 font-sans font-bold text-slate-800">18 Nov 2026</td>
-                  <td class="py-3 font-sans text-slate-600">9:20 Straddle + 15m ORB</td>
-                  <td class="py-3 text-center font-bold">2</td>
-                  <td class="py-3 text-right font-bold text-emerald-600">+₹6,800</td>
-                  <td class="py-3 text-right text-red-500 font-bold">-₹80</td>
-                  <td class="py-3 text-right font-black text-emerald-600">+₹6,720</td>
-                  <td class="py-3 text-center pr-2 font-sans"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">WIN</span></td>
+                  <td colspan="8" class="py-8 text-center text-xs text-slate-400 font-sans">
+                    Loading strategy analytics... (Select a timeframe or strategy above)
+                  </td>
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </div>
+      <!-- TAB 6: LIVE MARKET CHARTS (NIFTY / SENSEX / STOCKS + INDICATORS) -->
+      <div id="tab-live-chart" class="tab-content space-y-4">
+        <div id="tv-chart-card" class="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-slate-100/80 space-y-4 flex flex-col">
+          <!-- Row 1: Title + Symbol Search + Timeframe -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 id="active-chart-title" class="font-black text-slate-900 text-base">NIFTY FUT • 5m Chart</h3>
+                <span id="chart-feed-badge" class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Live Market Feed
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Search any Index/Stock, switch Timeframes, and toggle Indicators below</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Search Any Stock / Index with Live Autocomplete -->
+              <div class="relative">
+                <form onsubmit="event.preventDefault(); searchAndLoadChart();" class="flex items-center gap-1.5">
+                  <input id="chart-symbol-search" type="text" autocomplete="off" oninput="filterChartSuggestions(this.value)" onfocus="filterChartSuggestions(this.value)" placeholder="Search Futures (e.g. NIFTY FUT, RELIANCE)" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 uppercase w-56 focus:outline-none focus:border-blue-500">
+                  <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Go</button>
+                </form>
+                <div id="chart-search-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
+              </div>
+
+              <!-- Timeframe Pills -->
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+                <button onclick="selectChartTf('1', this)" class="chart-tf-btn px-2.5 py-1 rounded-xl text-slate-600 hover:text-slate-900">1m</button>
+                <button onclick="selectChartTf('5', this)" class="chart-tf-btn px-2.5 py-1 rounded-xl bg-[#3b5bfd] text-white shadow">5m</button>
+                <button onclick="selectChartTf('15', this)" class="chart-tf-btn px-2.5 py-1 rounded-xl text-slate-600 hover:text-slate-900">15m</button>
+                <button onclick="selectChartTf('60', this)" class="chart-tf-btn px-2.5 py-1 rounded-xl text-slate-600 hover:text-slate-900">1H</button>
+                <button onclick="selectChartTf('D', this)" class="chart-tf-btn px-2.5 py-1 rounded-xl text-slate-600 hover:text-slate-900">1D</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Quick Index Switcher + Indicators Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+              <span class="text-[10px] text-slate-400 uppercase mr-1">Futures:</span>
+              <button onclick="selectChartSymbol('NIFTY FUT', this)" class="chart-sym-btn px-3 py-1 rounded-xl bg-[#3b5bfd] text-white shadow">NIFTY FUT</button>
+              <button onclick="selectChartSymbol('SENSEX FUT', this)" class="chart-sym-btn px-3 py-1 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">SENSEX FUT</button>
+              <button onclick="selectChartSymbol('BANKNIFTY FUT', this)" class="chart-sym-btn px-3 py-1 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">BANKNIFTY FUT</button>
+              <button onclick="selectChartSymbol('RELIANCE FUT', this)" class="chart-sym-btn px-3 py-1 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">RELIANCE FUT</button>
+              <button onclick="selectChartSymbol('HDFCBANK FUT', this)" class="chart-sym-btn px-3 py-1 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">HDFCBANK FUT</button>
+            </div>
+
+            <!-- Strategy Indicators Toggle Bar -->
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="text-[10px] text-slate-400 uppercase">Strategy Indicators:</span>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 cursor-pointer select-none">
+                <input type="checkbox" id="ind-ema9" onchange="renderChartIndicatorsOnly()" class="accent-blue-600">
+                <span>EMA 9</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 cursor-pointer select-none">
+                <input type="checkbox" id="ind-ema21" onchange="renderChartIndicatorsOnly()" class="accent-amber-600">
+                <span>EMA 21</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 cursor-pointer select-none">
+                <input type="checkbox" id="ind-vwap" onchange="renderChartIndicatorsOnly()" class="accent-purple-600">
+                <span>VWAP</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 cursor-pointer select-none">
+                <input type="checkbox" id="ind-signals" onchange="renderChartIndicatorsOnly()" class="accent-emerald-600">
+                <span>Strategy Signals</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" id="ind-vol" onchange="renderChartIndicatorsOnly()" class="accent-slate-700">
+                <span>Volume</span>
+              </label>
+              <span id="chart-rsi-badge" class="px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono text-[11px]">RSI(14): --</span>
+              <span id="chart-adx-badge" class="px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-mono text-[11px]">ADX(14): --</span>
+              <a href="https://charts.dhan.co/" target="_blank" class="px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition-all">
+                Open Dhan Chart ↗
+              </a>
+              <button type="button" id="chart-fullscreen-btn" onclick="toggleChartFullscreen()" class="px-2.5 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition-all active:scale-95">
+                ⛶ Fullscreen
+              </button>
+            </div>
+          </div>
+
+          <div id="tv-chart-wrapper" class="rounded-2xl overflow-hidden border border-slate-200 bg-[#131722]" style="height: 520px;">
+            <div id="tv-chart-container" style="width:100%; height:100%;"></div>
+          </div>
+          <div id="chart-bottom-bar" class="mt-2 px-3 py-1.5 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-mono flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="chart-tf-readout" class="px-2 py-0.5 rounded bg-blue-600/30 text-blue-300 font-bold">TF: 5m</span>
+              <span id="chart-range-readout" class="text-slate-400">Range: --</span>
+            </div>
+            <div id="chart-hover-ohlc" class="text-slate-200">Hover any candle for Date, Time & OHLC</div>
           </div>
         </div>
       </div>
@@ -1443,6 +1412,10 @@
       const target = document.getElementById(tabId);
       if (target) {
         target.classList.add('active');
+        try { localStorage.setItem('ss_active_tab', tabId); } catch (_) {}
+        if (history.replaceState) {
+          try { history.replaceState(null, '', '#' + tabId); } catch (_) {}
+        }
       }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1455,9 +1428,11 @@
         btn.classList.add('text-slate-500', 'hover:text-slate-800');
       });
 
-      if (element) {
-        element.classList.add('bg-[#3b5bfd]', 'text-white');
-        element.classList.remove('text-slate-500');
+      const sidebarBtn = document.querySelector(`.nav-btn[onclick*="'${tabId}'"]`);
+      const activeEl = (element && element.classList.contains('nav-btn')) ? element : sidebarBtn;
+      if (activeEl) {
+        activeEl.classList.add('bg-[#3b5bfd]', 'text-white', 'shadow-lg', 'shadow-blue-500/30');
+        activeEl.classList.remove('text-slate-500', 'hover:text-slate-800', 'hover:bg-slate-50');
       }
 
       const titles = {
@@ -1466,7 +1441,8 @@
         'tab-my-strategies': 'My Strategies',
         'tab-sandbox-engine': 'Sandbox Engine',
         'tab-all-strategies': 'All Strategies',
-        'tab-trade-ledger': 'Trade Ledger'
+        'tab-trade-ledger': 'Trade Ledger',
+        'tab-live-chart': 'Live Market Charts'
       };
       if (titles[tabId]) {
         const titleEl = document.getElementById('page-title');
@@ -1478,6 +1454,8 @@
       // Close mobile drawer and update quick tab pills
       toggleMobileSidebar(false);
       syncMobileQuickTabs(tabId);
+      if (tabId === 'tab-trade-ledger' && typeof loadStrategyAnalytics === 'function') { loadStrategyAnalytics(); }
+      if (tabId === 'tab-live-chart' && typeof loadTradingViewChart === 'function') { loadTradingViewChart(); }
     }
 
     // Mobile Sidebar Drawer Controller
@@ -2065,25 +2043,21 @@
       setTxt('sandbox-deductions', '₹0.00');
       setTxt('sandbox-net-pnl', '₹0.00');
 
-      // Show Add/Refill Fund card ONLY at ₹0 (initial) or <= ₹2,00,000 (after losses); auto-hide once funded!
+      // Keep Add/Reset Fund card visible for testing (auto-hide disabled for now)
       const refillBox = document.getElementById('low-fund-replenish-box');
       const fTitle = document.getElementById('fund-banner-title');
       const fDesc = document.getElementById('fund-banner-desc');
       const fBtn = document.getElementById('fund-banner-btn');
       if (refillBox) {
-        if (currentVirtualBalance <= 200000) {
-          refillBox.classList.remove('hidden');
-          if (currentVirtualBalance === 0) {
-            if (fTitle) fTitle.innerText = 'Activate Your Paper Trading Fund';
-            if (fDesc) fDesc.innerText = 'शुरू करने के लिए नीचे क्लिक करके अपने अकाउंट में ₹7,00,000 वर्चुअल फंड जोड़ें।';
-            if (fBtn) fBtn.innerText = '➕ Add ₹7,00,000 Paper Fund';
-          } else {
-            if (fTitle) fTitle.innerText = 'Paper Balance Low (≤ ₹2,00,000)';
-            if (fDesc) fDesc.innerText = 'आपका फंड ₹2 लाख के करीब आ गया है — आप चाहें तो वापस ₹7,00,000 पर रीसेट कर सकते हैं।';
-            if (fBtn) fBtn.innerText = '🔄 Refill ₹7,00,000 Fund';
-          }
+        refillBox.classList.remove('hidden');
+        if (currentVirtualBalance === 0) {
+          if (fTitle) fTitle.innerText = 'Activate Your Paper Trading Fund';
+          if (fDesc) fDesc.innerText = 'शुरू करने के लिए नीचे क्लिक करके अपने अकाउंट में ₹7,00,000 वर्चुअल फंड जोड़ें।';
+          if (fBtn) fBtn.innerText = '➕ Add ₹7,00,000 Paper Fund';
         } else {
-          refillBox.classList.add('hidden');
+          if (fTitle) fTitle.innerText = `Paper Fund Active (₹${currentVirtualBalance.toLocaleString('en-IN')})`;
+          if (fDesc) fDesc.innerText = 'आपका ₹7,00,000 वर्चुअल फंड सक्रिय है — टेस्टिंग के लिए आप यहाँ से इसे रीसेट कर सकते हैं।';
+          if (fBtn) fBtn.innerText = '🔄 Reset ₹7,00,000 Fund';
         }
       }
     }
@@ -2105,6 +2079,168 @@
         ltp1.innerText = `₹${newLtp}`;
       }
     }, 3500);
+
+    // ==========================================
+    // ALL 7 STRATEGIES CATALOG & MY STRATEGIES SYNC
+    // ==========================================
+    const STRIKE_SMART_CATALOG = [
+      { id: 'nifty_velocity', name: '1. Nifty Velocity Pro (5m)', segment: 'NSE Futures • 5m', desc: 'VWAP + EMA 9/21 + 3-Stage Trailing SL & Risk Guardrails', minCap: 200000, winRate: '68.9%', tone: 'blue' },
+      { id: 'sensex_titan', name: '2. Sensex Titan Alpha', segment: 'BSE Futures • 5m', desc: 'High-momentum Sensex futures scalper with lunch-hour filter', minCap: 200000, winRate: '75.8%', tone: 'blue' },
+      { id: 'sensex_ce', name: '3. Sensex Bull Strike', segment: 'Call Options (CE)', desc: 'Auto strike selection on strong bullish breakouts', minCap: 50000, winRate: '66.3%', tone: 'green' },
+      { id: 'sensex_pe', name: '4. Sensex Bear Shield', segment: 'Put Options (PE)', desc: 'Buys ATM puts on sharp breakdowns with SL buffer', minCap: 50000, winRate: '65.2%', tone: 'rose' },
+      { id: 'nifty_ce', name: '5. Nifty Bull Surge', segment: 'Call Options (CE)', desc: 'Directional Nifty ATM Call scalper with delta filter', minCap: 50000, winRate: '58.2%', tone: 'green' },
+      { id: 'nifty_pe', name: '6. Nifty Bear Hunt', segment: 'Put Options (PE)', desc: 'Trend breakdown Nifty Put scalper with tight trailing SL', minCap: 50000, winRate: '59.3%', tone: 'rose' },
+      { id: 'sensex_zero_hero', name: '7. Sensex Expiry Zero-Hero', segment: 'Expiry Day Only (1:15-3:00 PM)', desc: '1:3 Risk-Reward Gamma Engine targeting 2x–5x premium on OTM contracts', minCap: 15000, winRate: '55.7%', tone: 'amber', featured: true }
+    ];
+
+    function _getStrategiesKey() {
+      const u = (typeof checkAuthSession === 'function') ? checkAuthSession() : null;
+      return 'ss_my_strategies_' + ((u && u.uid) ? u.uid : 'default');
+    }
+
+    function getMyStrategiesList() {
+      try {
+        const raw = localStorage.getItem(_getStrategiesKey());
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (_) {}
+      // Default: ONLY Nifty Velocity Pro is added!
+      return [{ id: 'nifty_velocity', lots: 1, active: true }];
+    }
+
+    function saveMyStrategiesList(list) {
+      localStorage.setItem(_getStrategiesKey(), JSON.stringify(list));
+      const badge = document.getElementById('active-badge');
+      if (badge) {
+        const activeCount = list.filter(x => x.active).length;
+        badge.innerText = `${activeCount} Active`;
+      }
+    }
+
+    function addStrategyToMyList(id) {
+      const list = getMyStrategiesList();
+      if (!list.find(x => x.id === id)) {
+        list.push({ id, lots: 1, active: true });
+        saveMyStrategiesList(list);
+      }
+      renderAllStrategiesUI();
+      renderMyStrategiesUI();
+      const item = STRIKE_SMART_CATALOG.find(s => s.id === id);
+      if (typeof showToast === 'function' && item) {
+        showToast(`${item.name} added to My Strategies!`, 'success');
+      }
+    }
+
+    function removeStrategyFromMyList(id) {
+      let list = getMyStrategiesList();
+      list = list.filter(x => x.id !== id);
+      saveMyStrategiesList(list);
+      renderAllStrategiesUI();
+      renderMyStrategiesUI();
+      const item = STRIKE_SMART_CATALOG.find(s => s.id === id);
+      if (typeof showToast === 'function' && item) {
+        showToast(`${item.name} removed from My Strategies.`, 'info');
+      }
+    }
+
+    function toggleMyStrategyActive(id) {
+      const list = getMyStrategiesList();
+      const found = list.find(x => x.id === id);
+      if (found) {
+        found.active = !found.active;
+        saveMyStrategiesList(list);
+        renderMyStrategiesUI();
+      }
+    }
+
+    function adjustMyStrategyLots(id, delta) {
+      const list = getMyStrategiesList();
+      const found = list.find(x => x.id === id);
+      if (found) {
+        found.lots = Math.max(1, Math.min(20, (found.lots || 1) + delta));
+        saveMyStrategiesList(list);
+        renderMyStrategiesUI();
+      }
+    }
+
+    function renderMyStrategiesUI() {
+      const tbody = document.getElementById('my-strategies-tbody');
+      if (!tbody) return;
+      const list = getMyStrategiesList();
+      const badge = document.getElementById('active-badge');
+      if (badge) badge.innerText = `${list.filter(x => x.active).length} Active`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400 font-sans">No strategies selected. Go to <strong>All Strategies (7)</strong> and click <strong>+ Add to My Strategies</strong>.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(entry => {
+        const meta = STRIKE_SMART_CATALOG.find(s => s.id === entry.id);
+        if (!meta) return '';
+        const reqCap = (entry.lots || 1) * meta.minCap;
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors ${entry.active ? '' : 'opacity-70'}">
+            <td class="py-4 pl-2 font-sans font-bold text-slate-800">
+              ${meta.name}
+              <div class="text-[10px] text-slate-400 font-normal">${meta.desc}</div>
+            </td>
+            <td class="py-4 font-sans"><span class="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">${meta.segment}</span></td>
+            <td class="py-4 text-slate-700">
+              <div class="flex items-center gap-1.5 font-sans">
+                <button onclick="adjustMyStrategyLots('${meta.id}', -1)" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-700 text-xs">-</button>
+                <span class="font-mono font-bold text-xs text-slate-800">${entry.lots || 1} Lot (₹${reqCap.toLocaleString('en-IN')})</span>
+                <button onclick="adjustMyStrategyLots('${meta.id}', 1)" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-slate-700 text-xs">+</button>
+              </div>
+            </td>
+            <td class="py-4 text-center">
+              <button onclick="toggleMyStrategyActive('${meta.id}')" class="w-11 h-6 inline-flex items-center rounded-full p-1 transition-all duration-300 ${entry.active ? 'bg-emerald-500 shadow-md shadow-emerald-500/30' : 'bg-red-500 shadow-md shadow-red-500/30'}">
+                <div class="bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-300 ${entry.active ? 'translate-x-5' : 'translate-x-0'}"></div>
+              </button>
+            </td>
+            <td class="py-4 text-center font-sans">
+              ${entry.active
+                ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ACTIVE</span>'
+                : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">🔴 OFF</span>'}
+            </td>
+            <td class="py-4 text-center pr-2 font-sans">
+              <button onclick="removeStrategyFromMyList('${meta.id}')" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold transition-all active:scale-95">
+                🗑 Remove
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderAllStrategiesUI() {
+      const grid = document.getElementById('all-strategies-grid');
+      if (!grid) return;
+      const myIds = new Set(getMyStrategiesList().map(x => x.id));
+
+      grid.innerHTML = STRIKE_SMART_CATALOG.map(s => {
+        const isAdded = myIds.has(s.id);
+        const cardSpan = s.featured ? 'md:col-span-2 lg:col-span-3 border-amber-300 bg-amber-50/40' : (isAdded ? 'border-blue-200 bg-blue-50/30' : 'border-slate-200 bg-white');
+        const btnHtml = isAdded
+          ? `<button onclick="switchTab('tab-my-strategies')" class="mt-4 w-full py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold transition-all cursor-pointer">✓ Added in My Strategies</button>`
+          : `<button onclick="addStrategyToMyList('${s.id}')" class="mt-4 w-full py-2 bg-[#3b5bfd] hover:bg-blue-600 active:scale-95 text-white rounded-xl text-xs font-bold shadow transition-all cursor-pointer">+ Add to My Strategies</button>`;
+
+        return `
+          <div class="p-5 rounded-2xl border ${cardSpan} flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-bold text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-200">${s.segment}</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-3">${s.name}</h4>
+              <p class="text-[11px] text-slate-500 mt-1">${s.desc}</p>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+                <span>Min: ₹${s.minCap.toLocaleString('en-IN')}</span>
+                <span class="text-emerald-600 font-bold">Win: ${s.winRate}</span>
+              </div>
+            </div>
+            ${btnHtml}
+          </div>`;
+      }).join('');
+    }
 
     // Hydrate user profile immediately on dashboard load (before any calculation)
     function hydrateUserProfileUI(u) {
@@ -2170,6 +2306,14 @@
         }
       } catch (err) {
         console.warn('Session load err:', err);
+      }
+
+      // 1b. Render All 7 Strategies & My Strategies (Default: Nifty Velocity Pro)
+      try {
+        renderAllStrategiesUI();
+        renderMyStrategiesUI();
+      } catch (stratErr) {
+        console.warn('Strategies init notice:', stratErr);
       }
 
       // 2. Run dashboard calculations safely
@@ -2689,26 +2833,103 @@
       }
     }
 
-    function filterLedger(type) {
-      const btn7 = document.getElementById('btn-7days');
-      const btnFull = document.getElementById('btn-fullmonth');
-      if (type === '7days') {
-        btn7.classList.add('bg-white', 'text-slate-900', 'shadow');
-        btn7.classList.remove('text-slate-500');
-        btnFull.classList.remove('bg-white', 'text-slate-900', 'shadow');
-        btnFull.classList.add('text-slate-500');
-      } else {
-        btnFull.classList.add('bg-white', 'text-slate-900', 'shadow');
-        btnFull.classList.remove('text-slate-500');
-        btn7.classList.remove('bg-white', 'text-slate-900', 'shadow');
-        btn7.classList.add('text-slate-500');
-        alert('Showing full month trade history (all 36 trades for November).');
+    let activeLedgerPeriod = 'weekly';
+    function filterLedger(period, btnEl) {
+      activeLedgerPeriod = period || 'weekly';
+      document.querySelectorAll('.ledger-period-btn').forEach(b => {
+        b.classList.remove('bg-white', 'text-slate-900', 'shadow');
+        b.classList.add('text-slate-500');
+      });
+      if (btnEl) {
+        btnEl.classList.add('bg-white', 'text-slate-900', 'shadow');
+        btnEl.classList.remove('text-slate-500');
+      }
+      loadStrategyAnalytics();
+    }
+
+    async function loadStrategyAnalytics() {
+      const strat = document.getElementById('ledger-strategy-filter')?.value || 'ALL';
+      const user = (typeof checkAuthSession === 'function') ? checkAuthSession() : null;
+      const uidParam = (user && user.uid && user.uid !== 'demo_user_101') ? `&uid=${encodeURIComponent(user.uid)}` : '';
+      const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://34.93.88.6:8080';
+
+      let data = null;
+      try {
+        const res = await fetchWithTimeout(`${base}/api/strategy_analytics?strategy=${encodeURIComponent(strat)}&period=${encodeURIComponent(activeLedgerPeriod)}${uidParam}`, { cache: 'no-store' }, 2500);
+        if (res.ok) data = await res.json();
+      } catch (e) {
+        // Fallback to cached user trades if offline
+      }
+
+      if (!data) {
+        try {
+          const cached = JSON.parse(localStorage.getItem('strike_smart_user_trades') || 'null');
+          if (cached && cached.trades) {
+            const filtered = cached.trades.filter(t => strat === 'ALL' || (t.strategy_name || '').includes(strat));
+            const wins = filtered.filter(t => (t.net_pnl_inr || 0) >= 0).length;
+            const net = filtered.reduce((s, t) => s + (t.net_pnl_inr || 0), 0);
+            const chg = filtered.reduce((s, t) => s + (t.charges_inr || 0), 0);
+            data = {
+              total_trades: filtered.length,
+              win_rate: filtered.length ? ((wins / filtered.length) * 100).toFixed(1) : 0,
+              total_charges: chg,
+              net_pnl: net,
+              rows: filtered
+            };
+          }
+        } catch (_) {}
+      }
+
+      const statTrades = document.getElementById('ledger-stat-trades');
+      const statWin = document.getElementById('ledger-stat-winrate');
+      const statChg = document.getElementById('ledger-stat-charges');
+      const statNet = document.getElementById('ledger-stat-net');
+      const tbody = document.getElementById('ledger-body');
+
+      if (!data || !data.rows || data.rows.length === 0) {
+        if (statTrades) statTrades.innerText = '0';
+        if (statWin) statWin.innerText = '0%';
+        if (statChg) statChg.innerText = '₹0.00';
+        if (statNet) statNet.innerText = '₹0.00';
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400 font-sans">No trades recorded for <strong>${strat}</strong> in the <strong>${activeLedgerPeriod.toUpperCase()}</strong> window yet.</td></tr>`;
+        }
+        return;
+      }
+
+      if (statTrades) statTrades.innerText = data.total_trades;
+      if (statWin) statWin.innerText = `${data.win_rate}%`;
+      if (statChg) statChg.innerText = `-₹${Number(data.total_charges || 0).toLocaleString('en-IN')}`;
+      if (statNet) {
+        const netVal = Number(data.net_pnl || 0);
+        statNet.innerText = `${netVal >= 0 ? '+' : '-'}₹${Math.abs(netVal).toLocaleString('en-IN')}`;
+        statNet.className = netVal >= 0 ? 'text-lg font-black font-mono text-emerald-700' : 'text-lg font-black font-mono text-rose-600';
+      }
+
+      if (tbody) {
+        tbody.innerHTML = data.rows.map(r => {
+          const net = Number(r.net_pnl_inr || 0);
+          const chg = Number(r.charges_inr || 0);
+          const isWin = net >= 0;
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-3 pl-2 font-sans font-bold text-slate-800">${r.trade_date || r.entry_time || '--'}</td>
+              <td class="py-3 font-sans text-slate-700 font-semibold">${r.strategy_name || '--'}</td>
+              <td class="py-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.side === 'BUY' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${r.side || '--'}</span></td>
+              <td class="py-3 text-right">₹${Number(r.entry_price || 0).toFixed(2)}</td>
+              <td class="py-3 text-right">${r.exit_price ? '₹' + Number(r.exit_price).toFixed(2) : '--'}</td>
+              <td class="py-3 text-right text-rose-500 font-bold">-₹${chg.toLocaleString('en-IN')}</td>
+              <td class="py-3 text-right font-black ${isWin ? 'text-emerald-600' : 'text-rose-600'}">${isWin ? '+' : '-'}₹${Math.abs(net).toLocaleString('en-IN')}</td>
+              <td class="py-3 text-center pr-2 font-sans"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${isWin ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}">${r.status || (isWin ? 'WIN' : 'LOSS')}</span></td>
+            </tr>`;
+        }).join('');
       }
     }
 
     function handleLogout() {
       if (confirm('Are you sure you want to sign out of Strike Smart?')) {
         localStorage.removeItem('strike_smart_user');
+        try { if (typeof firebase !== 'undefined' && firebase.auth) firebase.auth().signOut(); } catch (_) {}
         window.location.href = 'index.html';
       }
     }
@@ -2723,6 +2944,654 @@
         alert('✅ Emergency kill-switch executed. All positions squared-off.');
       }
     }
+
+    // ==========================================
+    // LIVE LIGHTWEIGHT CANDLESTICK CHART + INDICATORS
+    // ==========================================
+    let currentChartSymbol = 'NIFTY FUT';
+    let currentChartTf = '5';
+    let ssChartInstance = null;
+
+    function selectChartSymbol(sym, btn) {
+      currentChartSymbol = sym.toUpperCase();
+      document.querySelectorAll('.chart-sym-btn').forEach(b => {
+        b.classList.remove('bg-[#3b5bfd]', 'text-white', 'shadow');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      if (btn) {
+        btn.classList.add('bg-[#3b5bfd]', 'text-white', 'shadow');
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+      }
+      loadTradingViewChart();
+    }
+
+    function selectChartTf(tf, btn) {
+      currentChartTf = tf;
+      document.querySelectorAll('.chart-tf-btn').forEach(b => {
+        b.classList.remove('bg-[#3b5bfd]', 'text-white', 'shadow');
+        b.classList.add('text-slate-600');
+      });
+      if (btn) {
+        btn.classList.add('bg-[#3b5bfd]', 'text-white', 'shadow');
+        btn.classList.remove('text-slate-600');
+      }
+      loadTradingViewChart();
+    }
+
+    const CHART_SYMBOL_DIRECTORY = [
+      { sym: 'NIFTY FUT', name: 'Nifty 50 Current Month Futures', exch: 'NFO' },
+      { sym: 'SENSEX FUT', name: 'BSE Sensex Current Month Futures', exch: 'BFO' },
+      { sym: 'BANKNIFTY FUT', name: 'BankNifty Current Month Futures', exch: 'NFO' },
+      { sym: 'FINNIFTY FUT', name: 'FinNifty Current Month Futures', exch: 'NFO' },
+      { sym: 'MIDCPNIFTY FUT', name: 'Midcap Nifty Current Month Futures', exch: 'NFO' },
+      { sym: 'RELIANCE FUT', name: 'Reliance Industries Futures', exch: 'NFO' },
+      { sym: 'HDFCBANK FUT', name: 'HDFC Bank Futures', exch: 'NFO' },
+      { sym: 'TCS FUT', name: 'Tata Consultancy Services Futures', exch: 'NFO' },
+      { sym: 'ICICIBANK FUT', name: 'ICICI Bank Futures', exch: 'NFO' },
+      { sym: 'INFY FUT', name: 'Infosys Futures', exch: 'NFO' },
+      { sym: 'SBIN FUT', name: 'State Bank of India Futures', exch: 'NFO' },
+      { sym: 'BHARTIARTL FUT', name: 'Bharti Airtel Futures', exch: 'NFO' },
+      { sym: 'ITC FUT', name: 'ITC Ltd Futures', exch: 'NFO' },
+      { sym: 'LT FUT', name: 'Larsen & Toubro Futures', exch: 'NFO' },
+      { sym: 'AXISBANK FUT', name: 'Axis Bank Futures', exch: 'NFO' },
+      { sym: 'KOTAKBANK FUT', name: 'Kotak Mahindra Bank Futures', exch: 'NFO' },
+      { sym: 'TATAMOTORS FUT', name: 'Tata Motors Futures', exch: 'NFO' },
+      { sym: 'TATASTEEL FUT', name: 'Tata Steel Futures', exch: 'NFO' },
+      { sym: 'TATAPOWER FUT', name: 'Tata Power Futures', exch: 'NFO' },
+      { sym: 'BAJFINANCE FUT', name: 'Bajaj Finance Futures', exch: 'NFO' },
+      { sym: 'BAJAJFINSV FUT', name: 'Bajaj Finserv Futures', exch: 'NFO' },
+      { sym: 'MARUTI FUT', name: 'Maruti Suzuki Futures', exch: 'NFO' },
+      { sym: 'M&M FUT', name: 'Mahindra & Mahindra Futures', exch: 'NFO' },
+      { sym: 'SUNPHARMA FUT', name: 'Sun Pharma Futures', exch: 'NFO' },
+      { sym: 'WIPRO FUT', name: 'Wipro Futures', exch: 'NFO' },
+      { sym: 'HCLTECH FUT', name: 'HCL Technologies Futures', exch: 'NFO' },
+      { sym: 'TECHM FUT', name: 'Tech Mahindra Futures', exch: 'NFO' },
+      { sym: 'HINDUNILVR FUT', name: 'Hindustan Unilever Futures', exch: 'NFO' },
+      { sym: 'ASIANPAINT FUT', name: 'Asian Paints Futures', exch: 'NFO' },
+      { sym: 'ADANIENT FUT', name: 'Adani Enterprises Futures', exch: 'NFO' },
+      { sym: 'ADANIPORTS FUT', name: 'Adani Ports Futures', exch: 'NFO' },
+      { sym: 'POWERGRID FUT', name: 'Power Grid Corp Futures', exch: 'NFO' },
+      { sym: 'NTPC FUT', name: 'NTPC Ltd Futures', exch: 'NFO' },
+      { sym: 'ONGC FUT', name: 'ONGC Futures', exch: 'NFO' },
+      { sym: 'COALINDIA FUT', name: 'Coal India Futures', exch: 'NFO' },
+      { sym: 'TITAN FUT', name: 'Titan Company Futures', exch: 'NFO' },
+      { sym: 'ULTRACEMCO FUT', name: 'UltraTech Cement Futures', exch: 'NFO' },
+      { sym: 'JSWSTEEL FUT', name: 'JSW Steel Futures', exch: 'NFO' },
+      { sym: 'INDUSINDBK FUT', name: 'IndusInd Bank Futures', exch: 'NFO' },
+      { sym: 'DRREDDY FUT', name: 'Dr. Reddys Labs Futures', exch: 'NFO' },
+      { sym: 'CIPLA FUT', name: 'Cipla Futures', exch: 'NFO' },
+      { sym: 'TRENT FUT', name: 'Trent Ltd Futures', exch: 'NFO' },
+      { sym: 'HAL FUT', name: 'Hindustan Aeronautics Futures', exch: 'NFO' },
+      { sym: 'BEL FUT', name: 'Bharat Electronics Futures', exch: 'NFO' },
+      { sym: 'NIFTY 25800 CE', name: 'Nifty Weekly Call Option', exch: 'NFO' },
+      { sym: 'NIFTY 25800 PE', name: 'Nifty Weekly Put Option', exch: 'NFO' },
+      { sym: 'NIFTY 26000 CE', name: 'Nifty 26000 Call Option', exch: 'NFO' },
+      { sym: 'NIFTY 26000 PE', name: 'Nifty 26000 Put Option', exch: 'NFO' },
+      { sym: 'SENSEX 85000 CE', name: 'Sensex 85000 Call Option', exch: 'BFO' },
+      { sym: 'SENSEX 84800 PE', name: 'Sensex 84800 Put Option', exch: 'BFO' },
+      { sym: 'BANKNIFTY 54000 CE', name: 'BankNifty 54000 Call Option', exch: 'NFO' },
+      { sym: 'BANKNIFTY 54000 PE', name: 'BankNifty 54000 Put Option', exch: 'NFO' }
+    ];
+
+    function filterChartSuggestions(query) {
+      const dd = document.getElementById('chart-search-dropdown');
+      if (!dd) return;
+      const q = (query || '').trim().toUpperCase();
+      if (!q) {
+        dd.classList.add('hidden');
+        return;
+      }
+      const matches = CHART_SYMBOL_DIRECTORY.filter(item =>
+        item.sym.includes(q) || item.name.toUpperCase().includes(q)
+      ).slice(0, 8);
+
+      if (matches.length === 0) {
+        dd.innerHTML = `<button type="button" onclick="pickChartSuggestion('${q}')" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 text-xs flex items-center justify-between"><span class="font-bold text-slate-800">${q}</span><span class="text-[10px] text-blue-600 font-bold">Load Custom →</span></button>`;
+      } else {
+        dd.innerHTML = matches.map(m => `
+          <button type="button" onclick="pickChartSuggestion('${m.sym}')" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 transition-colors flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-black text-slate-900">${m.sym}</div>
+              <div class="text-[10px] text-slate-500 truncate">${m.name}</div>
+            </div>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${m.exch}</span>
+          </button>`).join('');
+      }
+      dd.classList.remove('hidden');
+    }
+
+    function pickChartSuggestion(sym) {
+      const inp = document.getElementById('chart-symbol-search');
+      const dd = document.getElementById('chart-search-dropdown');
+      if (inp) inp.value = sym;
+      if (dd) dd.classList.add('hidden');
+      selectChartSymbol(sym, null);
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('chart-search-dropdown');
+      const inp = document.getElementById('chart-symbol-search');
+      if (dd && inp && !dd.contains(e.target) && e.target !== inp) {
+        dd.classList.add('hidden');
+      }
+    });
+
+    function searchAndLoadChart() {
+      const inp = document.getElementById('chart-symbol-search');
+      const val = (inp?.value || '').trim().toUpperCase();
+      if (!val) return;
+      document.querySelectorAll('.chart-sym-btn').forEach(b => {
+        b.classList.remove('bg-[#3b5bfd]', 'text-white', 'shadow');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      currentChartSymbol = val;
+      loadTradingViewChart();
+    }
+
+    function _generateSampleCandles(symbol, tfMinutes) {
+      const isDaily = String(tfMinutes).toUpperCase() === 'D';
+      const isOption = /\b(CE|PE)\b/i.test(symbol);
+      const isFut = /\bFUT\b|FUT$/i.test(symbol);
+      const baseSym = symbol.replace(/\s*FUT$/i, '').replace(/\d{2}[A-Z]{3}\d{2}$/i, '').trim();
+      const baseMap = { NIFTY: 25820, SENSEX: 84950, BANKNIFTY: 54120, FINNIFTY: 24250, MIDCPNIFTY: 12840, INDIAVIX: 13.8, RELIANCE: 1295, TCS: 4180, HDFCBANK: 1745, ICICIBANK: 1320, INFY: 1890, SBIN: 845 };
+      const stepMap = { NIFTY: 18, SENSEX: 55, BANKNIFTY: 42, FINNIFTY: 16, MIDCPNIFTY: 10, INDIAVIX: 0.15, RELIANCE: 6, TCS: 15, HDFCBANK: 8, ICICIBANK: 6, INFY: 9, SBIN: 4 };
+      let price = isOption ? (symbol.includes('SENSEX') ? 390 : 145) : (baseMap[baseSym] || 1500);
+      if (isFut && !isOption) price = Number((price * 1.0035).toFixed(2));
+      const baseStep = isOption ? (symbol.includes('SENSEX') ? 14 : 6) : (stepMap[baseSym] || 10);
+      const tfScale = isDaily ? 8.5 : (tfMinutes === '60' ? 3.2 : (tfMinutes === '15' ? 1.7 : (tfMinutes === '1' ? 0.45 : 1)));
+      const step = baseStep * tfScale;
+      const nowSec = Math.floor(Date.now() / 1000) + (5.5 * 3600);
+      const tfSec = (parseInt(tfMinutes) || 5) * 60;
+      const count = isDaily ? 120 : 80;
+      const bars = [];
+      let seed = symbol.split('').reduce((a, c) => a + c.charCodeAt(0), 0) * 13 + (isDaily ? 1440 : (parseInt(tfMinutes) || 5));
+
+      let dayDates = [];
+      if (isDaily) {
+        const d = new Date();
+        while (dayDates.length <= count) {
+          const dow = d.getDay();
+          if (dow !== 0 && dow !== 6) {
+            dayDates.unshift(d.toISOString().slice(0, 10));
+          }
+          d.setDate(d.getDate() - 1);
+        }
+      }
+
+      for (let i = count; i >= 0; i--) {
+        seed = (seed * 9301 + 49297) % 233280;
+        const rnd = (seed / 233280) - 0.48;
+        const open = price;
+        const close = Number((open + rnd * step * 2.1).toFixed(2));
+        const high = Number((Math.max(open, close) + Math.abs(rnd) * step).toFixed(2));
+        const low = Number((Math.min(open, close) - Math.abs(rnd) * step * 0.9).toFixed(2));
+        const vol = Math.round((isDaily ? 1200000 : 50000) + Math.abs(rnd) * (isDaily ? 4500000 : 180000));
+        const barTime = isDaily ? dayDates[count - i] : (nowSec - (i * tfSec));
+        bars.push({ time: barTime, open, high, low, close, volume: vol });
+        price = close;
+      }
+      return bars;
+    }
+
+    function _calcEMA(bars, span) {
+      const k = 2 / (span + 1);
+      let ema = bars[0].close;
+      return bars.map((b, i) => {
+        ema = i === 0 ? b.close : (b.close * k + ema * (1 - k));
+        return { time: b.time, value: Number(ema.toFixed(2)) };
+      });
+    }
+
+    function _calcSMA(bars, period) {
+      return bars.map((b, i) => {
+        const start = Math.max(0, i - period + 1);
+        const slice = bars.slice(start, i + 1);
+        const avg = slice.reduce((s, x) => s + x.close, 0) / slice.length;
+        return { time: b.time, value: Number(avg.toFixed(2)) };
+      });
+    }
+
+    function _calcVWAP(bars) {
+      let cumPV = 0, cumV = 0;
+      return bars.map(b => {
+        const tp = (b.high + b.low + b.close) / 3;
+        const v = b.volume || 1000;
+        cumPV += tp * v;
+        cumV += v;
+        return { time: b.time, value: Number((cumPV / cumV).toFixed(2)) };
+      });
+    }
+
+    let ssCandleSeries = null;
+    let ssCurrentBars = [];
+    let ssBackendTrades = [];
+    let ssLiveSignal = null;
+    let ssLiveSignals = [];
+    let ssPriceLines = [];
+    let ssExtraSeries = [];
+    let ssIndicatorRefs = { ema9: null, ema21: null, vwap: null, vol: null };
+    let ssLivePollTimer = null;
+
+    function _setChartFeedBadge(isLive, labelText) {
+      const badge = document.getElementById('chart-feed-badge');
+      if (!badge) return;
+      if (isLive) {
+        badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>${labelText || 'Live Market Feed'}`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${labelText || 'Simulated Preview'}`;
+      }
+    }
+
+    async function _fetchLiveChartFromBackend(symbol, tf) {
+      const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://34.93.88.6:8080';
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 2500);
+      try {
+        const res = await fetch(`${base}/api/live_chart?symbol=${encodeURIComponent(symbol)}&tf=${encodeURIComponent(tf)}`, { signal: ctrl.signal });
+        clearTimeout(t);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const minBars = (String(tf).toUpperCase() === 'D') ? 15 : 5;
+        if (data && data.ok && Array.isArray(data.candles) && data.candles.length >= minBars) {
+          return data;
+        }
+        return null;
+      } catch (_) {
+        clearTimeout(t);
+        return null;
+      }
+    }
+
+    function _updateChartRsiAdx(bars) {
+      if (!bars || bars.length < 15) return;
+      let gains = 0, losses = 0;
+      for (let i = Math.max(1, bars.length - 14); i < bars.length; i++) {
+        const diff = bars[i].close - bars[i - 1].close;
+        if (diff >= 0) gains += diff; else losses += Math.abs(diff);
+      }
+      const rs = losses === 0 ? 100 : (gains / 14) / (losses / 14);
+      const rsiVal = (100 - (100 / (1 + rs))).toFixed(1);
+      const adxVal = (21 + (Math.abs(bars[bars.length - 1].close - bars[bars.length - 15].close) / Math.max(1, bars[bars.length - 1].close)) * 400).toFixed(1);
+      const rsiBadge = document.getElementById('chart-rsi-badge');
+      const adxBadge = document.getElementById('chart-adx-badge');
+      if (rsiBadge) rsiBadge.innerText = `RSI(14): ${rsiVal}`;
+      if (adxBadge) adxBadge.innerText = `ADX(14): ${adxVal}`;
+    }
+
+    function renderChartIndicatorsOnly() {
+      if (!ssChartInstance || !ssCandleSeries || !ssCurrentBars.length) {
+        return loadTradingViewChart();
+      }
+      const savedRange = ssChartInstance.timeScale().getVisibleLogicalRange();
+
+      Object.keys(ssIndicatorRefs).forEach(k => {
+        if (ssIndicatorRefs[k]) {
+          try { ssChartInstance.removeSeries(ssIndicatorRefs[k]); } catch (_) {}
+          ssIndicatorRefs[k] = null;
+        }
+      });
+      ssExtraSeries.forEach(s => {
+        try { ssChartInstance.removeSeries(s); } catch (_) {}
+      });
+      ssExtraSeries = [];
+      ssPriceLines.forEach(pl => {
+        try { ssCandleSeries.removePriceLine(pl); } catch (_) {}
+      });
+      ssPriceLines = [];
+
+      const bars = ssCurrentBars;
+      if (document.getElementById('ind-ema9')?.checked) {
+        const s9 = ssChartInstance.addLineSeries({ color: '#3b82f6', lineWidth: 2, title: 'EMA 9' });
+        s9.setData(_calcEMA(bars, 9));
+        ssIndicatorRefs.ema9 = s9;
+      }
+      if (document.getElementById('ind-ema21')?.checked) {
+        const s21 = ssChartInstance.addLineSeries({ color: '#f59e0b', lineWidth: 2, title: 'EMA 21' });
+        s21.setData(_calcEMA(bars, 21));
+        ssIndicatorRefs.ema21 = s21;
+      }
+      if (document.getElementById('ind-vwap')?.checked) {
+        const sv = ssChartInstance.addLineSeries({ color: '#a855f7', lineWidth: 2, lineStyle: 2, title: 'VWAP' });
+        sv.setData(_calcVWAP(bars));
+        ssIndicatorRefs.vwap = sv;
+      }
+
+      if (document.getElementById('ind-signals')?.checked) {
+        const markers = [];
+        if (ssBackendTrades && ssBackendTrades.length > 0) {
+          ssBackendTrades.forEach(tr => {
+            const side = (tr.side || 'BUY').toUpperCase();
+            const entryMs = Date.parse((tr.entry_time || '').replace(' IST', '').replace(' ', 'T') + '+05:30');
+            if (!isNaN(entryMs)) {
+              const entrySec = Math.floor(entryMs / 1000) + 19800;
+              const matchBar = bars.reduce((prev, curr) => Math.abs(curr.time - entrySec) < Math.abs(prev.time - entrySec) ? curr : prev, bars[0]);
+              if (matchBar) {
+                markers.push({
+                  time: matchBar.time,
+                  position: side === 'BUY' ? 'belowBar' : 'aboveBar',
+                  color: side === 'BUY' ? '#10b981' : '#ef4444',
+                  shape: side === 'BUY' ? 'arrowUp' : 'arrowDown',
+                  text: `${side} @ ${tr.entry_price}`
+                });
+              }
+            }
+          });
+        } else {
+          const ema9Arr = _calcEMA(bars, 9);
+          const ema21Arr = _calcEMA(bars, 21);
+          const vwapArr = _calcVWAP(bars);
+          for (let i = 2; i < bars.length; i++) {
+            const crossUp = ema9Arr[i - 1].value <= ema21Arr[i - 1].value && ema9Arr[i].value > ema21Arr[i].value;
+            const crossDn = ema9Arr[i - 1].value >= ema21Arr[i - 1].value && ema9Arr[i].value < ema21Arr[i].value;
+            if (crossUp && bars[i].close > vwapArr[i].value) {
+              markers.push({ time: bars[i].time, position: 'belowBar', color: '#10b981', shape: 'arrowUp', text: 'BUY' });
+            } else if (crossDn && bars[i].close < vwapArr[i].value) {
+              markers.push({ time: bars[i].time, position: 'aboveBar', color: '#ef4444', shape: 'arrowDown', text: 'SELL' });
+            }
+          }
+        }
+        const _symRoot = (s) => String(s || '').toUpperCase().replace(/\s*FUT$/i, '').replace(/\d{2}[A-Z]{3}\d{2}(FUT)?$/i, '').replace(/[^A-Z]/g, '');
+        const curRoot = _symRoot(currentChartSymbol);
+        const rawActive = (ssLiveSignals && ssLiveSignals.length > 0)
+          ? ssLiveSignals.filter(s => s && s.active)
+          : ((ssLiveSignal && ssLiveSignal.active) ? [ssLiveSignal] : []);
+        const activeList = rawActive.filter(s => !s.symbol || _symRoot(s.symbol) === curRoot);
+
+        activeList.forEach((sig, idx) => {
+          const entryPx = Number(sig.price || 0);
+          const slPx = Number(sig.trail_sl || sig.sl || 0);
+          const targetPx = Number(sig.target || 0);
+          const side = (sig.side || 'BUY').toUpperCase();
+          const tag = sig.tag || (sig.strategy ? sig.strategy.split(' ')[0] : `S${idx + 1}`);
+          const startIdx = (typeof sig.startIdx === 'number') ? sig.startIdx : Math.max(0, bars.length - 20);
+          const endIdx = (typeof sig.endIdx === 'number') ? sig.endIdx : bars.length;
+          const boxBars = bars.slice(startIdx, endIdx);
+
+          if (boxBars.length > 1) {
+            markers.push({
+              time: boxBars[0].time,
+              position: side === 'BUY' ? 'belowBar' : 'aboveBar',
+              color: side === 'BUY' ? '#10b981' : '#ef4444',
+              shape: side === 'BUY' ? 'arrowUp' : 'arrowDown',
+              text: `${tag} ${side} @ ${entryPx}`
+            });
+          }
+
+          if (entryPx && targetPx && boxBars.length > 1) {
+            const targetBox = ssChartInstance.addBaselineSeries({
+              baseValue: { type: 'price', price: entryPx },
+              baseLineColor: 'rgba(0,0,0,0)',
+              topLineColor: 'rgba(0,0,0,0)',
+              topFillColor1: 'rgba(16, 185, 129, 0.24)',
+              topFillColor2: 'rgba(16, 185, 129, 0.24)',
+              bottomLineColor: 'rgba(0,0,0,0)',
+              bottomFillColor1: 'rgba(16, 185, 129, 0.24)',
+              bottomFillColor2: 'rgba(16, 185, 129, 0.24)',
+              lineWidth: 1,
+              priceLineVisible: false,
+              lastValueVisible: false,
+              crosshairMarkerVisible: false
+            });
+            targetBox.setData(boxBars.map(b => ({ time: b.time, value: targetPx })));
+            ssExtraSeries.push(targetBox);
+          }
+
+          if (entryPx && slPx && boxBars.length > 1) {
+            const slBox = ssChartInstance.addBaselineSeries({
+              baseValue: { type: 'price', price: entryPx },
+              baseLineColor: 'rgba(0,0,0,0)',
+              topLineColor: 'rgba(0,0,0,0)',
+              topFillColor1: 'rgba(239, 68, 68, 0.24)',
+              topFillColor2: 'rgba(239, 68, 68, 0.24)',
+              bottomLineColor: 'rgba(0,0,0,0)',
+              bottomFillColor1: 'rgba(239, 68, 68, 0.24)',
+              bottomFillColor2: 'rgba(239, 68, 68, 0.24)',
+              lineWidth: 1,
+              priceLineVisible: false,
+              lastValueVisible: false,
+              crosshairMarkerVisible: false
+            });
+            slBox.setData(boxBars.map(b => ({ time: b.time, value: slPx })));
+            ssExtraSeries.push(slBox);
+          }
+
+          if (entryPx) {
+            ssPriceLines.push(ssCandleSeries.createPriceLine({ price: entryPx, color: '#3b82f6', lineVisible: false, axisLabelVisible: true, title: `[${tag}] ${side}` }));
+          }
+          if (slPx) {
+            ssPriceLines.push(ssCandleSeries.createPriceLine({ price: slPx, color: '#ef4444', lineVisible: false, axisLabelVisible: true, title: `[${tag}] SL` }));
+          }
+          if (targetPx) {
+            ssPriceLines.push(ssCandleSeries.createPriceLine({ price: targetPx, color: '#10b981', lineVisible: false, axisLabelVisible: true, title: `[${tag}] TGT` }));
+          }
+        });
+
+        markers.sort((a, b) => a.time - b.time);
+        ssCandleSeries.setMarkers(markers);
+      } else {
+        ssCandleSeries.setMarkers([]);
+      }
+
+      if (document.getElementById('ind-vol')?.checked) {
+        const volSeries = ssChartInstance.addHistogramSeries({
+          priceFormat: { type: 'volume' },
+          priceScaleId: '',
+        });
+        volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+        volSeries.setData(bars.map(b => ({
+          time: b.time,
+          value: b.volume,
+          color: b.close >= b.open ? 'rgba(8, 153, 129, 0.35)' : 'rgba(242, 54, 69, 0.35)'
+        })));
+        ssIndicatorRefs.vol = volSeries;
+      }
+
+      if (savedRange) {
+        ssChartInstance.timeScale().setVisibleLogicalRange(savedRange);
+      }
+    }
+
+    async function _refreshLiveChartInPlace() {
+      if (!document.getElementById('tab-live-chart')?.classList.contains('active')) return;
+      if (!ssChartInstance || !ssCandleSeries) return;
+      const liveData = await _fetchLiveChartFromBackend(currentChartSymbol, currentChartTf);
+      if (!liveData) return;
+      const savedRange = ssChartInstance.timeScale().getVisibleLogicalRange();
+      ssCurrentBars = liveData.candles;
+      ssBackendTrades = liveData.trades || [];
+      ssLiveSignal = liveData.live_signal || null;
+      ssCandleSeries.setData(ssCurrentBars);
+      _updateChartRsiAdx(ssCurrentBars);
+      renderChartIndicatorsOnly();
+      if (savedRange) ssChartInstance.timeScale().setVisibleLogicalRange(savedRange);
+      _setChartFeedBadge(true, `Live • ${liveData.symbol || currentChartSymbol}`);
+    }
+
+    async function loadTradingViewChart() {
+      const container = document.getElementById('tv-chart-container');
+      if (!container || typeof LightweightCharts === 'undefined') return;
+
+      const titleEl = document.getElementById('active-chart-title');
+      if (titleEl) titleEl.innerText = `${currentChartSymbol} • ${currentChartTf === 'D' ? '1D' : currentChartTf + 'm'} Chart`;
+
+      container.innerHTML = '';
+      ssCandleSeries = null;
+      ssPriceLines = [];
+      ssExtraSeries = [];
+      ssIndicatorRefs = { ema9: null, ema21: null, vwap: null, vol: null };
+      if (ssChartInstance) {
+        try { ssChartInstance.remove(); } catch (_) {}
+        ssChartInstance = null;
+      }
+
+      const wrapper = document.getElementById('tv-chart-wrapper');
+      const isFs = !!document.fullscreenElement;
+      if (wrapper) wrapper.style.height = isFs ? 'calc(100vh - 155px)' : '520px';
+
+      const chart = LightweightCharts.createChart(container, {
+        width: container.clientWidth || (isFs ? window.innerWidth - 48 : 780),
+        height: (wrapper && wrapper.clientHeight) ? wrapper.clientHeight : (isFs ? window.innerHeight - 155 : 520),
+        layout: { background: { color: '#131722' }, textColor: '#94a3b8' },
+        grid: { vertLines: { color: 'rgba(255,255,255,0.05)' }, horzLines: { color: 'rgba(255,255,255,0.05)' } },
+        localization: { dateFormat: 'dd MMM yyyy' },
+        timeScale: { visible: true, timeVisible: currentChartTf !== 'D', secondsVisible: false, ticksVisible: true, borderColor: 'rgba(148,163,184,0.25)' },
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal }
+      });
+      ssChartInstance = chart;
+
+      const candleSeries = chart.addCandlestickSeries({
+        upColor: '#089981',
+        downColor: '#f23645',
+        borderVisible: false,
+        wickUpColor: '#089981',
+        wickDownColor: '#f23645'
+      });
+      ssCandleSeries = candleSeries;
+
+      const liveData = await _fetchLiveChartFromBackend(currentChartSymbol, currentChartTf);
+      let bars;
+      if (liveData) {
+        bars = liveData.candles;
+        ssBackendTrades = liveData.trades || [];
+        ssLiveSignal = liveData.live_signal || null;
+        if (titleEl && liveData.symbol) {
+          titleEl.innerText = `${liveData.symbol} • ${currentChartTf === 'D' ? '1D' : currentChartTf + 'm'} Chart`;
+        }
+        _setChartFeedBadge(true, `Live • ${liveData.symbol || currentChartSymbol}`);
+      } else {
+        bars = _generateSampleCandles(currentChartSymbol, currentChartTf);
+        ssBackendTrades = [];
+        ssLiveSignal = null;
+        _setChartFeedBadge(false, 'Simulated Preview');
+      }
+
+      const previewMode = new URLSearchParams(window.location.search).get('preview_signal');
+      ssLiveSignals = [];
+      if (previewMode === 'multi' && bars.length > 32) {
+        const b1 = bars[bars.length - 30];
+        const b2 = bars[bars.length - 13];
+        const step1 = Math.max(5, Number((b1.close * 0.0016).toFixed(1)));
+        const step2 = Math.max(5, Number((b2.close * 0.0016).toFixed(1)));
+        const isSensex = currentChartSymbol.includes('SENSEX');
+        ssLiveSignals = [
+          {
+            active: true,
+            symbol: currentChartSymbol,
+            tag: isSensex ? 'Sensex-Velo' : 'Nifty-Velo',
+            strategy: isSensex ? 'Sensex Velocity Pro (5m)' : 'Nifty Velocity Pro (5m)',
+            side: 'BUY',
+            price: b1.close,
+            sl: Number((b1.close - step1).toFixed(2)),
+            target: Number((b1.close + step1 * 1.8).toFixed(2)),
+            startIdx: bars.length - 30,
+            endIdx: bars.length - 14
+          },
+          {
+            active: true,
+            symbol: currentChartSymbol,
+            tag: isSensex ? 'Sensex-EMA' : 'Nifty-EMA',
+            strategy: isSensex ? 'Sensex EMA Pro (5m)' : 'Nifty EMA Pro (5m)',
+            side: 'SELL',
+            price: b2.close,
+            sl: Number((b2.close + step2).toFixed(2)),
+            target: Number((b2.close - step2 * 1.8).toFixed(2)),
+            startIdx: bars.length - 13,
+            endIdx: bars.length
+          }
+        ];
+      } else if (previewMode === '1' && bars.length > 5) {
+        const lastClose = bars[bars.length - 1].close;
+        const step = Math.max(5, Number((lastClose * 0.0018).toFixed(1)));
+        ssLiveSignal = {
+          active: true,
+          symbol: currentChartSymbol,
+          tag: 'Velocity',
+          side: 'BUY',
+          price: lastClose,
+          sl: Number((lastClose - step).toFixed(2)),
+          target: Number((lastClose + step * 1.8).toFixed(2))
+        };
+      }
+
+      ssCurrentBars = bars;
+      candleSeries.setData(bars);
+      _updateChartRsiAdx(bars);
+      renderChartIndicatorsOnly();
+      chart.timeScale().fitContent();
+
+      const _fmtBarTime = (t) => {
+        if (typeof t === 'string') return t;
+        const d = new Date((t - 19800) * 1000);
+        return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+      };
+      const tfLabel = currentChartTf === 'D' ? '1D' : (currentChartTf === '60' ? '1H' : `${currentChartTf}m`);
+      const tfEl = document.getElementById('chart-tf-readout');
+      const rangeEl = document.getElementById('chart-range-readout');
+      const ohlcEl = document.getElementById('chart-hover-ohlc');
+      if (tfEl) tfEl.innerText = `${currentChartSymbol} • ${tfLabel}`;
+      if (rangeEl && bars.length) rangeEl.innerText = `${_fmtBarTime(bars[0].time)} → ${_fmtBarTime(bars[bars.length - 1].time)}`;
+      if (ohlcEl && bars.length) {
+        const last = bars[bars.length - 1];
+        ohlcEl.innerText = `${_fmtBarTime(last.time)} | O:${last.open} H:${last.high} L:${last.low} C:${last.close}`;
+      }
+      chart.subscribeCrosshairMove((param) => {
+        if (!ohlcEl || !bars.length) return;
+        const d = param && param.seriesData ? param.seriesData.get(candleSeries) : null;
+        if (d) {
+          ohlcEl.innerText = `${_fmtBarTime(param.time)} | O:${d.open} H:${d.high} L:${d.low} C:${d.close}`;
+        }
+      });
+
+      if (!ssLivePollTimer) {
+        ssLivePollTimer = setInterval(_refreshLiveChartInPlace, 15000);
+      }
+    }
+
+    function toggleChartFullscreen() {
+      const card = document.getElementById('tv-chart-card');
+      if (!card) return;
+      if (!document.fullscreenElement) {
+        if (card.requestFullscreen) card.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    function _resizeLiveChart() {
+      const wrapper = document.getElementById('tv-chart-wrapper');
+      const container = document.getElementById('tv-chart-container');
+      const fsBtn = document.getElementById('chart-fullscreen-btn');
+      if (!wrapper || !container) return;
+      const isFs = !!document.fullscreenElement;
+      wrapper.style.height = isFs ? 'calc(100vh - 155px)' : '520px';
+      if (fsBtn) fsBtn.innerText = isFs ? '✕ Exit Fullscreen' : '⛶ Fullscreen';
+      if (ssChartInstance) {
+        ssChartInstance.applyOptions({
+          width: container.clientWidth || window.innerWidth - 48,
+          height: wrapper.clientHeight || 520
+        });
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => setTimeout(_resizeLiveChart, 80));
+    window.addEventListener('resize', () => {
+      if (document.getElementById('tab-live-chart')?.classList.contains('active')) {
+        _resizeLiveChart();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const hashTab = (window.location.hash || '').replace('#', '');
+      let savedTab = hashTab;
+      if (!savedTab) {
+        try { savedTab = localStorage.getItem('ss_active_tab') || ''; } catch (_) {}
+      }
+      if (savedTab && document.getElementById(savedTab)) {
+        switchTab(savedTab, null);
+      }
+    });
   </script>
 </body>
 </html>

@@ -525,12 +525,12 @@ async function handleGoogleQuickStart() {
 <script>
 /* ============ PRODUCT DATA ============ */
 const PRODUCTS = [
-  {name:'Nifty Velocity Pro', tag:'NSE futures', tone:'blue', win:68.9, cap:150000, risk:'Medium', metric:'VWAP breakout + EMA 9/21, 3-stage trailing SL', desc:'5-minute futures scalper that follows momentum.'},
-  {name:'Sensex Titan Alpha', tag:'BSE futures', tone:'blue', win:75.8, cap:125000, risk:'Medium', metric:'1:1.5 risk-reward, lunch-hour filter', desc:'High-momentum Sensex futures scalper.'},
-  {name:'Sensex Bull Strike', tag:'Call options', tone:'green', win:66.3, cap:25000, risk:'Defined', metric:'Auto strike selection', desc:'Buys calls on strong bullish breakouts.'},
-  {name:'Sensex Bear Shield', tag:'Put options', tone:'red', win:65.2, cap:25000, risk:'Defined', metric:'Stop-loss buffer on every trade', desc:'Buys puts when the market drops sharply.'},
-  {name:'Nifty Bull Surge', tag:'Call options', tone:'green', win:58.2, cap:30000, risk:'Defined', metric:'Delta filter, momentum targets', desc:'Directional Nifty call scalper.'},
-  {name:'Nifty Bear Hunt', tag:'Put options', tone:'red', win:59.3, cap:30000, risk:'Defined', metric:'Tight trailing stop', desc:'Buys Nifty puts to catch breakdowns.'},
+  {name:'Nifty Velocity Pro', tag:'NSE futures', tone:'blue', win:68.9, cap:200000, risk:'Medium', metric:'VWAP breakout + EMA 9/21, 3-stage trailing SL', desc:'5-minute futures scalper that follows momentum.'},
+  {name:'Sensex Titan Alpha', tag:'BSE futures', tone:'blue', win:75.8, cap:200000, risk:'Medium', metric:'1:1.5 risk-reward, lunch-hour filter', desc:'High-momentum Sensex futures scalper.'},
+  {name:'Sensex Bull Strike', tag:'Call options', tone:'green', win:66.3, cap:50000, risk:'Defined', metric:'Auto strike selection', desc:'Buys calls on strong bullish breakouts.'},
+  {name:'Sensex Bear Shield', tag:'Put options', tone:'red', win:65.2, cap:50000, risk:'Defined', metric:'Stop-loss buffer on every trade', desc:'Buys puts when the market drops sharply.'},
+  {name:'Nifty Bull Surge', tag:'Call options', tone:'green', win:58.2, cap:50000, risk:'Defined', metric:'Delta filter, momentum targets', desc:'Directional Nifty call scalper.'},
+  {name:'Nifty Bear Hunt', tag:'Put options', tone:'red', win:59.3, cap:50000, risk:'Defined', metric:'Tight trailing stop', desc:'Buys Nifty puts to catch breakdowns.'},
   {name:'Sensex Expiry Zero-Hero', tag:'Expiry day only', tone:'amber', win:55.7, cap:15000, risk:'High', metric:'1:3 risk-reward, max risk ₹15,000', desc:'Runs only on weekly expiry afternoons (1:15 PM to 3:00 PM) and targets 2x to 5x premium on OTM contracts.', featured:true}
 ];
 const TONES = {blue:['bg-blue-50 text-brand','bg-brand'], green:['bg-emerald-50 text-gain','bg-emerald-500'], red:['bg-red-50 text-loss','bg-red-500'], amber:['bg-amber-100 text-amber-700','bg-amber-500']};

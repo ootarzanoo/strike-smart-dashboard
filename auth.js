@@ -104,26 +104,54 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
   }
 }
 
+function _userCacheKey(identifierOrUid) {
+  return 'ss_user_db_' + String(identifierOrUid || 'guest').toLowerCase().trim();
+}
+
+function _saveUserCache(session) {
+  if (!session) return;
+  const keyIdent = session.email || session.phone || session.identifier || session.uid;
+  if (keyIdent) {
+    localStorage.setItem(_userCacheKey(keyIdent), JSON.stringify(session));
+  }
+  if (session.uid) {
+    localStorage.setItem(_userCacheKey(session.uid), JSON.stringify(session));
+  }
+}
+
+function _loadUserCache(identifier, uid) {
+  const keys = [_userCacheKey(identifier), _userCacheKey(uid)];
+  for (const k of keys) {
+    const raw = localStorage.getItem(k);
+    if (raw) {
+      try { return JSON.parse(raw); } catch (_) {}
+    }
+  }
+  return null;
+}
+
 /**
  * Sync OAuth / OTP user to GCP SQLite Database (website_users)
  */
 async function syncOAuthUserToCloud(name, identifier, provider, uid = null, photoURL = '') {
+  const cached = _loadUserCache(identifier, uid);
   const localSession = {
-    uid: uid || ('usr_' + Date.now()),
-    name: name || 'Trader',
+    uid: uid || (cached && cached.uid) || ('usr_' + Date.now()),
+    name: name || (cached && cached.name) || 'Trader',
     identifier: identifier,
     email: identifier && identifier.includes('@') ? identifier : '',
     phone: identifier && !identifier.includes('@') ? identifier : '',
-    photoURL: photoURL || '',
+    photoURL: photoURL || (cached && cached.photoURL) || '',
     provider: provider,
     role: 'PRO_MEMBER',
-    capital: 0,
+    capital: (cached && cached.capital !== undefined) ? Number(cached.capital) : 0,
     mode: 'paper',
     cloudSynced: false,
     loginTime: new Date().toISOString()
   };
-  // Persist session immediately so dashboard.html always sees the logged-in user
+  // Persist session immediately so dashboard.html always sees the logged-in user + saved fund
   localStorage.setItem('strike_smart_user', JSON.stringify(localSession));
+  _saveUserCache(localSession);
 
   try {
     const res = await fetchWithTimeout(`${API_BASE_URL}/api/auth/oauth`, {
@@ -135,7 +163,12 @@ async function syncOAuthUserToCloud(name, identifier, provider, uid = null, phot
     if (res.ok && data.ok && data.user) {
       const session = normalizeUserSession(data.user);
       if (photoURL) session.photoURL = photoURL;
+      // Preserve higher/local capital if cloud hasn't synced yet
+      if (cached && cached.capital && !session.capital) {
+        session.capital = cached.capital;
+      }
       localStorage.setItem('strike_smart_user', JSON.stringify(session));
+      _saveUserCache(session);
       if (data.summary) {
         localStorage.setItem('strike_smart_user_trades', JSON.stringify(data.summary));
       }
@@ -403,15 +436,26 @@ function checkAuthSession() {
 async function syncUserTradeToCloud(tradePayload) {
   const user = checkAuthSession();
   if (!user || !user.uid || user.uid === 'demo_user_101') return null;
+  // Save locally per-user so daily trade entries persist even before GCP deploy
   try {
-    const res = await fetch(`${API_BASE_URL}/api/user/trades`, {
+    const cacheKey = 'ss_user_trades_' + user.uid;
+    const existing = JSON.parse(localStorage.getItem(cacheKey) || '{"trades":[]}');
+    existing.trades = existing.trades || [];
+    existing.trades.unshift({ ...tradePayload, trade_date: new Date().toISOString().slice(0, 10) });
+    localStorage.setItem(cacheKey, JSON.stringify(existing));
+    localStorage.setItem('strike_smart_user_trades', JSON.stringify(existing));
+  } catch (_) {}
+
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/api/user/trades`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ uid: user.uid, ...tradePayload })
-    });
+    }, 2500);
     const data = await res.json();
     if (res.ok && data.ok && data.summary) {
       localStorage.setItem('strike_smart_user_trades', JSON.stringify(data.summary));
+      localStorage.setItem('ss_user_trades_' + user.uid, JSON.stringify(data.summary));
       return data;
     }
   } catch (err) {
@@ -427,11 +471,19 @@ async function fetchUserTradesFromCloud(uid) {
     const data = await res.json();
     if (res.ok && data.ok) {
       localStorage.setItem('strike_smart_user_trades', JSON.stringify(data));
+      localStorage.setItem('ss_user_trades_' + uid, JSON.stringify(data));
       return data;
     }
   } catch (err) {
     console.warn('[TRADES_FETCH] Offline notice:', err);
   }
+  try {
+    const localSaved = localStorage.getItem('ss_user_trades_' + uid);
+    if (localSaved) {
+      localStorage.setItem('strike_smart_user_trades', localSaved);
+      return JSON.parse(localSaved);
+    }
+  } catch (_) {}
   return null;
 }
 
@@ -440,6 +492,7 @@ async function syncUserCapitalToCloud(capital) {
   if (!user) return null;
   user.capital = capital;
   localStorage.setItem('strike_smart_user', JSON.stringify(user));
+  _saveUserCache(user);
   if (!user.uid || user.uid === 'demo_user_101') return user;
   try {
     const res = await fetchWithTimeout(`${API_BASE_URL}/api/user/capital`, {
@@ -451,6 +504,7 @@ async function syncUserCapitalToCloud(capital) {
     if (res.ok && data.ok && data.user) {
       const updated = normalizeUserSession(data.user);
       localStorage.setItem('strike_smart_user', JSON.stringify(updated));
+      _saveUserCache(updated);
       return updated;
     }
   } catch (err) {
