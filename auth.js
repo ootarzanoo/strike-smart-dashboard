@@ -11,14 +11,15 @@ const API_BASE_URL = (typeof window !== 'undefined' && window.location.protocol 
   ? 'https://34-93-88-6.sslip.io'
   : 'http://34.93.88.6:8080';
 
-// Google Cloud / Firebase Project Configuration
+// Google Cloud / Firebase Project Configuration (strikesmart-77714)
 const firebaseConfig = {
-  apiKey: "AIzaSyStrikeSmartGCPDefaultProdKey_2026",
-  authDomain: "strike-smart-production.firebaseapp.com",
-  projectId: "strike-smart-production",
-  storageBucket: "strike-smart-production.appspot.com",
-  messagingSenderId: "9180999941",
-  appId: "1:9180999941:web:strike7smartauth2026"
+  apiKey: "AIzaSyDIFRBpQllTF4iKmAKXQouJ_HZ96hi4LC4",
+  authDomain: "strikesmart-77714.firebaseapp.com",
+  projectId: "strikesmart-77714",
+  storageBucket: "strikesmart-77714.firebasestorage.app",
+  messagingSenderId: "821157354127",
+  appId: "1:821157354127:web:07b30f7b578d0e607faefa",
+  measurementId: "G-NJ1DZMZYX7"
 };
 
 const TELEGRAM_CONFIG = {
@@ -229,7 +230,19 @@ async function handleGoogleSignIn() {
       return;
     }
   } catch (err) {
-    console.warn('[AUTH] Firebase popup fallback:', err.message);
+    console.warn('[AUTH] Firebase popup error:', err.code || err.message);
+    if (err.code === 'auth/unauthorized-domain') {
+      setAuthStatus('Firebase Console me ootarzanoo.github.io ko Authorized Domains me add karein.', true);
+      return;
+    }
+    if (err.code === 'auth/operation-not-allowed') {
+      setAuthStatus('Firebase Console -> Authentication me Google Sign-In ko Enable karein.', true);
+      return;
+    }
+    if (err.code === 'auth/popup-closed-by-user') {
+      setAuthStatus('Google Sign-In popup band kar diya gaya. Dobara koshish karein.', true);
+      return;
+    }
   }
 
   // If Firebase key isn't configured yet, use email from login/signup input or prompt cleanly
