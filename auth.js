@@ -84,7 +84,7 @@ function normalizeUserSession(rawUser) {
     identifier: rawUser.email || rawUser.phone || rawUser.identifier || '',
     provider: rawUser.auth_provider || rawUser.provider || 'Google',
     role: rawUser.role || 'PRO_MEMBER',
-    capital: rawUser.capital || 700000,
+    capital: (rawUser.capital !== undefined && rawUser.capital !== null) ? Number(rawUser.capital) : 0,
     mode: rawUser.mode || 'paper',
     cloudSynced: true,
     loginTime: new Date().toISOString()
@@ -117,7 +117,7 @@ async function syncOAuthUserToCloud(name, identifier, provider, uid = null, phot
     photoURL: photoURL || '',
     provider: provider,
     role: 'PRO_MEMBER',
-    capital: 700000,
+    capital: 0,
     mode: 'paper',
     cloudSynced: false,
     loginTime: new Date().toISOString()
@@ -178,7 +178,7 @@ async function registerUserAccount(name, identifier, password) {
       email: identifier.includes('@') ? identifier : '',
       provider: 'Email Account',
       role: 'PRO_MEMBER',
-      capital: 700000,
+      capital: 0,
       mode: 'paper',
       cloudSynced: false,
       loginTime: new Date().toISOString()
@@ -381,7 +381,7 @@ function handleDemoLogin() {
     identifier: 'demo@strikesmart.in',
     provider: 'Guest Simulator',
     role: 'Paper Algo Member',
-    capital: 700000,
+    capital: 0,
     mode: 'paper',
     cloudSynced: false,
     loginTime: new Date().toISOString()

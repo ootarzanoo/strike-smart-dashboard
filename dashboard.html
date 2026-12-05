@@ -454,14 +454,7 @@
               <span>My Strategies</span>
             </button>
 
-            <!-- Dedicated Paper Trading Sandbox Engine Tab (User Requested) -->
-            <button onclick="switchTab('tab-sandbox-engine', this)" class="nav-btn w-full text-left text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold transition-all">
-              <div class="flex items-center gap-3">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Sandbox Engine</span>
-              </div>
-              <span class="text-[10px] bg-blue-50 text-[#3b5bfd] border border-blue-200 px-2 py-0.5 rounded-full font-bold">Demo</span>
-            </button>
+
 
             <button onclick="switchTab('tab-all-strategies', this)" class="nav-btn w-full text-left text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold transition-all">
               <div class="flex items-center gap-3">
@@ -648,6 +641,20 @@
 
       <!-- TAB 1: OVERVIEW -->
       <div id="tab-overview" class="tab-content active space-y-6">
+        <!-- Add / Refill Virtual Fund Banner (Visible at ₹0 or <= ₹2,00,000; auto-hides once funded!) -->
+        <div id="low-fund-replenish-box" class="bg-gradient-to-r from-[#3b5bfd] to-indigo-600 text-white rounded-[24px] p-5 shadow-lg shadow-blue-500/20 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-2xl">💰</div>
+            <div>
+              <div id="fund-banner-title" class="text-sm font-black tracking-tight">Activate Your Paper Trading Fund</div>
+              <div id="fund-banner-desc" class="text-xs text-blue-100 mt-0.5">शुरू करने के लिए नीचे क्लिक करके अपने अकाउंट में ₹7,00,000 वर्चुअल फंड जोड़ें।</div>
+            </div>
+          </div>
+          <button id="fund-banner-btn" onclick="refillDefaultVirtualFund()" class="px-5 py-3 bg-emerald-400 hover:bg-emerald-300 text-slate-900 rounded-2xl text-xs font-black shadow-lg active:scale-95 transition-all whitespace-nowrap">
+            ➕ Add ₹7,00,000 Paper Fund
+          </button>
+        </div>
+
         
         <!-- 4 Metric Cards (Responsive 2x2 Grid on Mobile, 4 Cols on Desktop) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
@@ -853,6 +860,85 @@
 
         </div>
 
+
+        <!-- Real-Time Demo Trades & Positions Table (Responsive Horizontal Scroll) -->
+        <div class="bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-slate-900 text-base">Active Simulated Positions & Real-Time Demo Trades</h3>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              </div>
+              <p class="text-xs text-slate-400">Live updating demo positions with exact simulated brokerage and tax deductions.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="squareOffAllSandboxTrades()" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95 whitespace-nowrap">
+                <span>🚨</span>
+                <span>Square-Off All Demo Positions</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Controls Bar for High-Volume Trades (User Requested) -->
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+            <!-- Status Filter Tabs -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">Filter Status:</span>
+              <button onclick="filterSandboxTradesByStatus('ALL', this)" class="sb-status-filter-btn px-3 py-1.5 rounded-xl font-bold bg-[#3b5bfd] text-white shadow-xs transition-all">
+                All (<span id="sb-count-all">6</span>)
+              </button>
+              <button onclick="filterSandboxTradesByStatus('ACTIVE', this)" class="sb-status-filter-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 border border-slate-200 flex items-center gap-1.5 transition-all">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Active (<span id="sb-count-running">3</span>)
+              </button>
+              <button onclick="filterSandboxTradesByStatus('CLOSED', this)" class="sb-status-filter-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 flex items-center gap-1.5 transition-all">
+                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                Square Off (<span id="sb-count-closed">3</span>)
+              </button>
+            </div>
+
+            <!-- Strategy & Segment Dropdown Filter -->
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Strategy:</span>
+              <select id="sb-strategy-filter" onchange="applySandboxFilters()" class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="ALL">All Strategies (50+ Trades View)</option>
+                <option value="STRADDLE">9:20 AM BankNifty Short Straddle</option>
+                <option value="ORB">15-Min ORB + VWAP Breakout</option>
+                <option value="SCALPER">BankNifty CPR Scalper</option>
+                <option value="EXPIRY">Nifty Expiry Momentum Scalp</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+            <table class="w-full text-left text-xs min-w-[1020px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
+                  <th class="py-3.5 pl-4">Strategy & Strike / Instrument</th>
+                  <th class="py-3.5 px-3">Type</th>
+                  <th class="py-3.5 px-3 text-center">Status / Exit Reason</th>
+                  <th class="py-3.5 px-3 text-center">Lots / Qty</th>
+                  <th class="py-3.5 px-3 text-right">Entry (₹)</th>
+                  <th class="py-3.5 px-3 text-right">Exit (₹)</th>
+                  <th class="py-3.5 px-3 text-right">Current LTP (₹)</th>
+                  <th class="py-3.5 px-3 text-right">Gross Demo P&L</th>
+                  <th class="py-3.5 px-3 text-right">Taxes/Brok</th>
+                  <th class="py-3.5 px-3 text-right">Net Realized</th>
+                  <th class="py-3.5 pr-4 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono" id="sandbox-trades-tbody">
+                <tr id="sb-empty-row">
+                  <td colspan="8" class="py-8 text-center text-xs text-slate-400 font-sans">
+                    No active positions yet. Turn ON strategies in <strong>Active Algos</strong> to simulate trades on your ₹7,00,000 virtual fund.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      
       </div>
 
       <!-- TAB 2: YOUR ACTIVE ALGORITHMS -->
@@ -1209,199 +1295,7 @@
       <!-- ===================================================================== -->
       <!-- DEDICATED TAB: PAPER TRADING SANDBOX ENGINE (NO BROKER REQUIRED)     -->
       <!-- ===================================================================== -->
-      <div id="tab-sandbox-engine" class="tab-content space-y-6">
-        
-        <!-- Hero Header: Simulation Mode Banner (DealDeck Institutional Dark-to-Light Blue Gradient) -->
-        <div class="rounded-[28px] p-6 sm:p-7 text-white shadow-xl shadow-blue-950/20 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6" style="background: linear-gradient(135deg, #070D1E 0%, #0D1A3A 35%, #16367D 70%, #2563EB 100%);">
-          <!-- Ambient lighting effects -->
-          <div class="absolute -right-16 -top-16 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
-          <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
-
-          <div class="space-y-2 z-10">
-            <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-sm">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                Paper Engine Online
-              </span>
-              <span class="text-blue-200 text-xs font-semibold">100% Risk-Free Simulation</span>
-            </div>
-            <h2 class="text-2xl font-black tracking-tight text-white">Paper Trading Sandbox Engine</h2>
-            <p class="text-xs text-blue-100 max-w-xl leading-relaxed">
-              किसी ब्रोकर API या डिमैट अकाउंट की आवश्यकता नहीं है! <strong>Active Algos</strong> में चालू की गई सभी स्ट्रैटेजीज़ यहाँ <strong>₹2,00,000</strong> वर्चुअल कैपिटल के साथ ऑटोमैटिकली सिमुलेट होकर लाइव ट्रेड्स और वास्तविक ब्रोकरेज कटौती के बाद शुद्ध P&L दिखाती हैं।
-            </p>
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 z-10 w-full md:w-auto">
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 text-center min-w-[180px] shadow-lg shadow-black/20">
-              <span class="text-[10px] uppercase font-bold text-blue-200 block">Virtual Balance</span>
-              <span id="sandbox-funds-display" class="text-2xl font-black font-mono text-white">₹7,00,000</span>
-              <span class="text-[10px] text-emerald-300 block font-bold mt-0.5">● Active Demo Funds</span>
-            </div>
-            <div id="low-fund-replenish-box" class="hidden">
-              <button onclick="refillDefaultVirtualFund()" class="px-5 py-3.5 bg-emerald-400 hover:bg-emerald-300 text-slate-900 rounded-2xl text-xs font-black tracking-tight transition-all shadow-lg shadow-emerald-500/30 active:scale-95 whitespace-nowrap">
-                🔄 Refill ₹7,00,000 Fund
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4 Live Simulator Stat Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white rounded-[24px] p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-400 font-medium">Allocated Margin</span>
-              <span class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full" id="sandbox-margin-pct">75% Used</span>
-            </div>
-            <div class="mt-3">
-              <div id="sandbox-margin-used" class="text-xl font-black text-slate-800 font-mono">₹1,50,000</div>
-              <span class="text-[11px] text-slate-400 block mt-1 font-sans">Free Margin: <strong id="sandbox-margin-free" class="text-emerald-600 font-mono font-bold">₹50,000</strong></span>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-[24px] p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-400 font-medium">Gross Demo Return</span>
-              <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">3 Active Positions</span>
-            </div>
-            <div class="mt-3">
-              <div id="sandbox-gross-pnl" class="text-xl font-black text-emerald-600 font-mono">+₹9,450.00</div>
-              <span class="text-[11px] text-slate-400 block mt-1 font-sans">Simulated Market Ticks</span>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-[24px] p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-400 font-medium">Virtual Deductions</span>
-              <button onclick="openBrokerageModal()" class="text-[10px] font-bold text-amber-700 hover:underline">Rates Criteria ↗</button>
-            </div>
-            <div class="mt-3">
-              <div id="sandbox-deductions" class="text-xl font-black text-red-500 font-mono">-₹185.60</div>
-              <span class="text-[11px] text-slate-400 block mt-1 font-sans">₹40 Brok/Order + STT + GST</span>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-[24px] p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-400 font-medium">Net Realized Take-Home</span>
-              <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">+4.63% Net</span>
-            </div>
-            <div class="mt-3">
-              <div id="sandbox-net-pnl" class="text-2xl font-black text-emerald-600 font-mono">+₹9,264.40</div>
-              <span class="text-[11px] text-emerald-700 block mt-1 font-semibold font-sans">Pure In-Hand Demo Gain</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Active Strategies Linked from Active Algos -->
-        <div class="bg-white rounded-[24px] p-5 shadow-sm border border-slate-100/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold border border-emerald-100 flex-shrink-0">
-              ⚡
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="font-black text-slate-900 text-sm">2 Strategies Active from "Active Algos"</h3>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                  Auto-Executing in Simulation
-                </span>
-              </div>
-              <p class="text-xs text-slate-400 mt-0.5">
-                Active Algos में चालू की गई स्ट्रैटेजीज़ (9:20 Straddle और 15-Min ORB) यहाँ ₹2L वर्चुअल कैपिटल पर रीयल-टाइम ट्रेड्स जनरेट कर रही हैं।
-              </p>
-            </div>
-          </div>
-          
-          <div class="flex items-center gap-2 self-start md:self-center flex-shrink-0">
-            <span class="text-xs font-bold text-slate-600 font-mono bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-              Allocated: <strong class="text-slate-900">₹2,00,000</strong>
-            </span>
-            <button onclick="switchTab('tab-active-algos')" class="px-3.5 py-1.5 bg-[#3b5bfd] hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95">
-              <span>⚙️ Manage in Active Algos →</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Real-Time Demo Trades & Positions Table (Responsive Horizontal Scroll) -->
-        <div class="bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="font-bold text-slate-900 text-base">Active Simulated Positions & Real-Time Demo Trades</h3>
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              </div>
-              <p class="text-xs text-slate-400">Live updating demo positions with exact simulated brokerage and tax deductions.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="squareOffAllSandboxTrades()" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95 whitespace-nowrap">
-                <span>🚨</span>
-                <span>Square-Off All Demo Positions</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Filter Controls Bar for High-Volume Trades (User Requested) -->
-          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-            <!-- Status Filter Tabs -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">Filter Status:</span>
-              <button onclick="filterSandboxTradesByStatus('ALL', this)" class="sb-status-filter-btn px-3 py-1.5 rounded-xl font-bold bg-[#3b5bfd] text-white shadow-xs transition-all">
-                All (<span id="sb-count-all">6</span>)
-              </button>
-              <button onclick="filterSandboxTradesByStatus('ACTIVE', this)" class="sb-status-filter-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 border border-slate-200 flex items-center gap-1.5 transition-all">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Active (<span id="sb-count-running">3</span>)
-              </button>
-              <button onclick="filterSandboxTradesByStatus('CLOSED', this)" class="sb-status-filter-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 flex items-center gap-1.5 transition-all">
-                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                Square Off (<span id="sb-count-closed">3</span>)
-              </button>
-            </div>
-
-            <!-- Strategy & Segment Dropdown Filter -->
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Strategy:</span>
-              <select id="sb-strategy-filter" onchange="applySandboxFilters()" class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="ALL">All Strategies (50+ Trades View)</option>
-                <option value="STRADDLE">9:20 AM BankNifty Short Straddle</option>
-                <option value="ORB">15-Min ORB + VWAP Breakout</option>
-                <option value="SCALPER">BankNifty CPR Scalper</option>
-                <option value="EXPIRY">Nifty Expiry Momentum Scalp</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
-            <table class="w-full text-left text-xs min-w-[1020px]">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
-                  <th class="py-3.5 pl-4">Strategy & Strike / Instrument</th>
-                  <th class="py-3.5 px-3">Type</th>
-                  <th class="py-3.5 px-3 text-center">Status / Exit Reason</th>
-                  <th class="py-3.5 px-3 text-center">Lots / Qty</th>
-                  <th class="py-3.5 px-3 text-right">Entry (₹)</th>
-                  <th class="py-3.5 px-3 text-right">Exit (₹)</th>
-                  <th class="py-3.5 px-3 text-right">Current LTP (₹)</th>
-                  <th class="py-3.5 px-3 text-right">Gross Demo P&L</th>
-                  <th class="py-3.5 px-3 text-right">Taxes/Brok</th>
-                  <th class="py-3.5 px-3 text-right">Net Realized</th>
-                  <th class="py-3.5 pr-4 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 font-mono" id="sandbox-trades-tbody">
-                <tr id="sb-empty-row">
-                  <td colspan="8" class="py-8 text-center text-xs text-slate-400 font-sans">
-                    No active positions yet. Turn ON strategies in <strong>Active Algos</strong> to simulate trades on your ₹7,00,000 virtual fund.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- TAB 4: ALL 7 STRATEGIES -->
+            <!-- TAB 4: ALL 7 STRATEGIES -->
       <div id="tab-all-strategies" class="tab-content space-y-6">
         <div class="bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-5">
           <div>
@@ -2106,7 +2000,7 @@
       }
     }
 
-    let currentVirtualBalance = 700000;
+    let currentVirtualBalance = 0;
     function applyVirtualBalanceUI(newBal) {
       currentVirtualBalance = Math.max(0, Math.round(Number(newBal) || 0));
       const formatted = `₹${currentVirtualBalance.toLocaleString('en-IN')}`;
@@ -2153,6 +2047,10 @@
       setTxt('algo-item-brok-2', '₹0.00');
       setTxt('algo-item-net-2', '₹0.00');
 
+      setTxt('deploy-current-val', formatted);
+      setTxt('deploy-initial-val', formatted);
+      setTxt('deploy-profit-val', '₹0.00 (0.0%)');
+
       // RMS 3% limit based on current balance
       const maxSl = Math.round(currentVirtualBalance * 0.03);
       setTxt('rms-shield-limit', `3.0% (₹${maxSl.toLocaleString('en-IN')} Max SL)`);
@@ -2167,11 +2065,23 @@
       setTxt('sandbox-deductions', '₹0.00');
       setTxt('sandbox-net-pnl', '₹0.00');
 
-      // Show Refill button ONLY when balance drops to/around ₹2,00,000
+      // Show Add/Refill Fund card ONLY at ₹0 (initial) or <= ₹2,00,000 (after losses); auto-hide once funded!
       const refillBox = document.getElementById('low-fund-replenish-box');
+      const fTitle = document.getElementById('fund-banner-title');
+      const fDesc = document.getElementById('fund-banner-desc');
+      const fBtn = document.getElementById('fund-banner-btn');
       if (refillBox) {
         if (currentVirtualBalance <= 200000) {
           refillBox.classList.remove('hidden');
+          if (currentVirtualBalance === 0) {
+            if (fTitle) fTitle.innerText = 'Activate Your Paper Trading Fund';
+            if (fDesc) fDesc.innerText = 'शुरू करने के लिए नीचे क्लिक करके अपने अकाउंट में ₹7,00,000 वर्चुअल फंड जोड़ें।';
+            if (fBtn) fBtn.innerText = '➕ Add ₹7,00,000 Paper Fund';
+          } else {
+            if (fTitle) fTitle.innerText = 'Paper Balance Low (≤ ₹2,00,000)';
+            if (fDesc) fDesc.innerText = 'आपका फंड ₹2 लाख के करीब आ गया है — आप चाहें तो वापस ₹7,00,000 पर रीसेट कर सकते हैं।';
+            if (fBtn) fBtn.innerText = '🔄 Refill ₹7,00,000 Fund';
+          }
         } else {
           refillBox.classList.add('hidden');
         }
@@ -2234,16 +2144,8 @@
         if (rawUser) {
           const u = JSON.parse(rawUser);
           hydrateUserProfileUI(u);
-          applyVirtualBalanceUI(u.capital || 700000);
-          // First-login automatic redirect to Paper Trading Sandbox so user learns the flow
-          const onboardKey = 'ss_onboarded_' + (u.uid || 'guest');
-          if (!localStorage.getItem(onboardKey)) {
-            localStorage.setItem(onboardKey, '1');
-            const sbBtn = document.querySelector("[onclick*=\"tab-sandbox-engine\"]");
-            if (typeof switchTab === 'function') {
-              switchTab('tab-sandbox-engine', sbBtn);
-            }
-          }
+          const startCap = (u.capital !== undefined && u.capital !== null) ? Number(u.capital) : 0;
+          applyVirtualBalanceUI(startCap);
           if (typeof fetchUserTradesFromCloud === 'function' && u.uid) {
             fetchUserTradesFromCloud(u.uid).then(summary => {
               if (summary && summary.total_trades > 0) {
