@@ -107,13 +107,14 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
 /**
  * Sync OAuth / OTP user to GCP SQLite Database (website_users)
  */
-async function syncOAuthUserToCloud(name, identifier, provider, uid = null) {
+async function syncOAuthUserToCloud(name, identifier, provider, uid = null, photoURL = '') {
   const localSession = {
     uid: uid || ('usr_' + Date.now()),
     name: name || 'Trader',
     identifier: identifier,
     email: identifier && identifier.includes('@') ? identifier : '',
     phone: identifier && !identifier.includes('@') ? identifier : '',
+    photoURL: photoURL || '',
     provider: provider,
     role: 'PRO_MEMBER',
     capital: 200000,
@@ -133,6 +134,7 @@ async function syncOAuthUserToCloud(name, identifier, provider, uid = null) {
     const data = await res.json();
     if (res.ok && data.ok && data.user) {
       const session = normalizeUserSession(data.user);
+      if (photoURL) session.photoURL = photoURL;
       localStorage.setItem('strike_smart_user', JSON.stringify(session));
       if (data.summary) {
         localStorage.setItem('strike_smart_user_trades', JSON.stringify(data.summary));
@@ -238,7 +240,8 @@ async function handleGoogleSignIn() {
         gName,
         user.email,
         'Google (Firebase)',
-        user.uid
+        user.uid,
+        user.photoURL || ''
       );
       notifyTelegramLogin(session);
       setAuthStatus('✅ Google Verified! Opening Dashboard...', false);

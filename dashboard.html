@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AlgoDeck - User Trading Dashboard</title>
+  <title>Strike Smart - User Trading Dashboard</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <!-- Google Cloud Identity & Firebase Web SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -53,7 +53,7 @@
         <div class="w-12 h-12 rounded-2xl bg-[#3b5bfd] text-white font-black text-xl flex items-center justify-center mx-auto shadow-lg shadow-blue-500/30">
           ⚡
         </div>
-        <h3 class="text-xl font-black text-slate-900 tracking-tight">Login to AlgoDeck</h3>
+        <h3 class="text-xl font-black text-slate-900 tracking-tight">Login to Strike Smart</h3>
         <p class="text-xs text-slate-400">
           Sign in to access your dashboard, algorithms, and paper trading
         </p>
@@ -265,7 +265,7 @@
       </div>
 
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-        <span class="text-slate-400">© 2026 AlgoDeck Pricing & Regulatory Engine</span>
+        <span class="text-slate-400">© 2026 Strike Smart Pricing & Regulatory Engine</span>
         <button onclick="closeBrokerageModal()" class="px-5 py-2 bg-[#3b5bfd] hover:bg-blue-600 text-white font-bold rounded-xl shadow">
           Close Calculator
         </button>
@@ -423,7 +423,7 @@
               ⚡
             </div>
             <div>
-              <span class="text-lg font-black text-slate-900 tracking-tight block leading-tight">AlgoDeck</span>
+              <span class="text-lg font-black text-slate-900 tracking-tight block leading-tight">Strike Smart</span>
               <span class="text-[10px] font-bold text-blue-600 tracking-wider uppercase">Quant Systems</span>
             </div>
           </div>
@@ -545,7 +545,7 @@
         <!-- User Profile & Sign Out / Logout in Sidebar -->
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
           <div class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+            <div id="sidebar-user-avatar" class="w-8 h-8 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
               👤
             </div>
             <div class="min-w-0">
@@ -576,7 +576,7 @@
               ⚡
             </div>
             <div>
-              <span class="text-xs font-black text-slate-900 tracking-tight block leading-tight">AlgoDeck</span>
+              <span class="text-xs font-black text-slate-900 tracking-tight block leading-tight">Strike Smart</span>
               <span id="mobile-current-tab-title" class="text-[9px] font-bold text-slate-400 block leading-none">Dashboard</span>
             </div>
           </div>
@@ -2313,6 +2313,16 @@
       const ident = u.email || u.phone || u.identifier || 'Verified';
       const prov = u.provider || 'Cloud Account';
 
+      const avatarEl = document.getElementById('sidebar-user-avatar');
+      if (avatarEl) {
+        const initials = displayName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '👤';
+        if (u.photoURL) {
+          avatarEl.innerHTML = `<img src="${u.photoURL}" alt="${displayName}" referrerpolicy="no-referrer" class="w-full h-full object-cover rounded-full" onerror="this.parentElement.textContent='${initials}'">`;
+        } else {
+          avatarEl.textContent = initials;
+        }
+      }
+
       const sidebarName = document.getElementById('sidebar-user-name');
       const sidebarSub = document.getElementById('sidebar-user-sub');
       const nameEl = document.getElementById('user-name-display');
@@ -2350,6 +2360,7 @@
                 name: fbName,
                 email: fbUser.email || '',
                 phone: fbUser.phoneNumber || '',
+                photoURL: fbUser.photoURL || '',
                 provider: fbUser.email ? 'Google (Firebase)' : 'Mobile OTP (Firebase)'
               });
             }
