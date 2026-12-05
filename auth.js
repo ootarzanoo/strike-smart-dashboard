@@ -423,7 +423,7 @@ async function syncUserTradeToCloud(tradePayload) {
 async function fetchUserTradesFromCloud(uid) {
   if (!uid || uid === 'demo_user_101') return null;
   try {
-    const res = await fetch(`${API_BASE_URL}/api/user/trades?uid=${encodeURIComponent(uid)}`, { cache: 'no-store' });
+    const res = await fetchWithTimeout(`${API_BASE_URL}/api/user/trades?uid=${encodeURIComponent(uid)}`, { cache: 'no-store' }, 2500);
     const data = await res.json();
     if (res.ok && data.ok) {
       localStorage.setItem('strike_smart_user_trades', JSON.stringify(data));
@@ -433,4 +433,28 @@ async function fetchUserTradesFromCloud(uid) {
     console.warn('[TRADES_FETCH] Offline notice:', err);
   }
   return null;
+}
+
+async function syncUserCapitalToCloud(capital) {
+  const user = checkAuthSession();
+  if (!user) return null;
+  user.capital = capital;
+  localStorage.setItem('strike_smart_user', JSON.stringify(user));
+  if (!user.uid || user.uid === 'demo_user_101') return user;
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/api/user/capital`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: user.uid, capital })
+    }, 2500);
+    const data = await res.json();
+    if (res.ok && data.ok && data.user) {
+      const updated = normalizeUserSession(data.user);
+      localStorage.setItem('strike_smart_user', JSON.stringify(updated));
+      return updated;
+    }
+  } catch (err) {
+    console.warn('[CAPITAL_SYNC] Offline notice:', err);
+  }
+  return user;
 }
