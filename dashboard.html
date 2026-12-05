@@ -477,12 +477,12 @@
           </nav>
         </div>
 
-        <!-- Broker Status Snapshot -->
+        <!-- Simulator Status Snapshot -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold text-slate-400 uppercase">Broker Status</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Mode Status</span>
             <span id="sidebar-broker-status-badge" class="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-              SIMULATED
+              PAPER SIM
             </span>
           </div>
           <div class="flex items-center gap-2.5">
@@ -491,17 +491,13 @@
             </div>
             <div>
               <div id="sidebar-broker-name" class="text-xs font-black text-slate-800">Paper Trading Sim</div>
-              <div id="sidebar-broker-id" class="text-[10px] text-slate-400 font-mono">Sandbox Mode</div>
+              <div id="sidebar-broker-id" class="text-[10px] text-slate-400 font-mono">Virtual Sandbox</div>
             </div>
           </div>
           <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px]">
             <span class="text-slate-500" id="sidebar-fund-label">Virtual Funds:</span>
             <span class="font-bold text-slate-800 font-mono" id="sidebar-fund-value">₹2,00,000</span>
           </div>
-          <button onclick="openConnectModal()" id="sidebar-switch-broker-btn" class="w-full py-1.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#3b5bfd] text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-xs">
-            <span>🔗</span>
-            <span>Link Live Broker</span>
-          </button>
         </div>
 
         <!-- Institutional RMS 3% Shield Card (DealDeck Soft-Light Theme) -->
@@ -627,25 +623,11 @@
         <!-- Quick Switcher Tabs & Sign-In/Broker Buttons in Header -->
         <div class="flex flex-wrap items-center gap-2">
           
-          <!-- Mode Toggle: Paper Trading vs Live Dhan -->
+          <!-- Pure Paper Trading Simulator Badge -->
           <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-2xl border border-slate-200/80">
-            <button onclick="setTradingMode('paper')" id="btn-mode-paper" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#3b5bfd] text-white shadow">
-              📝 Paper Sim
-            </button>
-            <button onclick="setTradingMode('live')" id="btn-mode-live" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 flex items-center gap-1">
-              <span>⚡ Live Dhan</span>
-            </button>
-            
-            <!-- Live Dhan Balance Quick Switcher (Interactive for user test) -->
-            <div id="live-bal-switcher" class="hidden items-center gap-1 pl-2 ml-1 border-l border-slate-200">
-              <span class="text-[10px] font-bold text-slate-400">Live Bal:</span>
-              <button onclick="setLiveDhanBalance(0)" id="btn-bal-0" class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-emerald-600 text-white shadow-xs" title="Test with ₹0 Live Unfunded Balance">
-                ₹0
-              </button>
-              <button onclick="setLiveDhanBalance(10000)" id="btn-bal-10k" class="px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-600 hover:bg-slate-100" title="Test with ₹10,000 Live Funded Balance">
-                ₹10,000
-              </button>
-            </div>
+            <span id="btn-mode-paper" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#3b5bfd] text-white shadow">
+              📝 Paper Trading Simulator
+            </span>
           </div>
 
           <!-- Account Sign-In / Switch User Button -->
@@ -883,7 +865,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
               </div>
               <p class="text-xs text-slate-400 mt-0.5">
-                These strategies are actively connected to your webhook listener and trading live on DhanHQ API / Paper Sim.
+                These strategies are actively connected to your Paper Trading Simulator engine.
               </p>
             </div>
             <div class="flex items-center gap-2">
@@ -1116,7 +1098,7 @@
             <div>
               <h2 class="text-lg font-black text-slate-900">My Selected Strategies</h2>
               <p class="text-xs text-slate-400 mt-0.5">
-                Every strategy in your personal bucket. The <strong class="text-emerald-600">Run Toggle</strong> controls live order routing on DhanHQ.
+                Every strategy in your personal bucket. The <strong class="text-emerald-600">Run Toggle</strong> controls simulated order execution in Paper Mode.
               </p>
             </div>
             <button onclick="switchTab('tab-all-strategies')" class="px-4 py-2 bg-[#3b5bfd] hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-md">
@@ -1582,7 +1564,7 @@
           <div>
             <h2 class="text-lg font-black text-slate-900">All 7 Algorithmic Strategies</h2>
             <p class="text-xs text-slate-400 mt-0.5">
-              Verified institutional strategies available for deployment on DhanHQ and Zerodha.
+              Verified institutional strategies available in your Paper Trading Simulator.
             </p>
           </div>
 
