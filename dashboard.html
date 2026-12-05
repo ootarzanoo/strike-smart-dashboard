@@ -631,9 +631,6 @@
           </div>
 
           <!-- Account Sign-In / Switch User Button -->
-          <button onclick="openBrokerageModal()" class="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5">
-            <span>🧾 Charges Calc</span>
-          </button>
           <button onclick="openAuthModal()" class="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5">
             <span>👤 Switch User</span>
           </button>
@@ -1844,7 +1841,7 @@
         lotSize = 15; // BankNifty Futures Lot Size
         isFutures = true;
       } else if (segment === 'NIFTY_FUT' || segment === 'FUTURES') {
-        lotSize = 25; // Nifty Futures Lot Size
+        lotSize = 65; // Nifty Futures Lot Size
         isFutures = true;
       } else if (segment === 'CASH') {
         lotSize = 100; // Equity Cash Unit
@@ -1880,9 +1877,8 @@
         // GST: 18% on (Brokerage + Exchange + SEBI)
         gst = (brokerage + exchange + sebi) * 0.18;
       } else if (isFutures) {
-        // Futures: STT is 0.02% on Sell Turnover
-        stt = sellTurnover * 0.0002;
-        // Exchange fee: 0.00173% on Total Turnover
+        // Futures: STT 0.05% on Sell Turnover + Exchange + Stamp + SEBI + GST (min ₹1,000/lot)
+        stt = sellTurnover * 0.0005;
         exchange = totalTurnover * 0.0000173;
         sebi = totalTurnover * 0.000001;
         stamp = buyTurnover * 0.00002;
@@ -1904,7 +1900,9 @@
         gst = (brokerage + exchange + sebi) * 0.18;
       }
 
-      const totalDeductions = brokerage + stt + exchange + gst + sebi + stamp;
+      const totalDeductions = isFutures
+        ? Math.max(1000 * lots, brokerage + stt + exchange + gst + sebi + stamp)
+        : (brokerage + stt + exchange + gst + sebi + stamp);
       const netProfit = grossProfit - totalDeductions;
       const breakEvenPts = totalQty > 0 ? (totalDeductions / totalQty).toFixed(2) : '0.00';
 
@@ -1986,11 +1984,10 @@
         const netEl2 = document.getElementById('algo-2-net-display');
         if (netEl2) netEl2.innerText = `+₹${netTakeHome.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
       } else if (cardId === 'algo-3') {
-        // Index Futures: 25 Qty per lot, Base Margin: ₹1,20,000 / lot
-        const qty = lots * 25;
-        const margin = lots * 120000;
-        // Futures deductions: flat ₹40 round trip + STT 0.02% on turnover + exchange + GST
-        const taxes = 40 + (lots * 64.8);
+        // Index Futures: 65 Qty per lot, Base Margin: ₹1,50,000 / lot, Charges: ₹1,000 / lot
+        const qty = lots * 65;
+        const margin = lots * 150000;
+        const taxes = lots * 1000;
         const grossReturn = lots * 18500;
         const lossTrailing = lots * 3800;
         const netTakeHome = grossReturn - taxes;
