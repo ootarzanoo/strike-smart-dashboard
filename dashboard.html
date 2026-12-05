@@ -2247,6 +2247,27 @@
 
         updateSandboxFilterCounts();
         applySandboxFilters();
+
+        // Sync closed trade to GCP User Trade Database
+        if (typeof syncUserTradeToCloud === 'function') {
+          const entryTxt = row.querySelector(`#sb-entry-${rowId}`)?.innerText || '0';
+          const exitTxt = exitEl ? exitEl.innerText : '0';
+          const pnlTxt = row.querySelector(`#sb-pnl-${rowId}`)?.innerText || '0';
+          const stratTxt = row.getAttribute('data-strategy') || 'Nifty Velocity Pro (5m)';
+          const symTxt = row.getAttribute('data-symbol') || 'NIFTY FUT';
+          const sideTxt = row.getAttribute('data-side') || 'BUY';
+          syncUserTradeToCloud({
+            strategy_name: stratTxt,
+            symbol: symTxt,
+            side: sideTxt,
+            entry_price: parseFloat(entryTxt.replace(/[^0-9.-]/g, '')) || 0,
+            exit_price: parseFloat(exitTxt.replace(/[^0-9.-]/g, '')) || 0,
+            net_pnl_inr: parseFloat(pnlTxt.replace(/[^0-9.-]/g, '')) || 0,
+            exit_reason: 'Manual Square Off',
+            mode: tradingMode || 'paper',
+            status: 'CLOSED'
+          });
+        }
         alert(`✅ Position #${rowId} Squared-Off!`);
       }
     }
@@ -2292,7 +2313,7 @@
       calcActiveCardDeductions('algo-3');
       recalculateSandboxTotals();
 
-      // Dynamically load Google Cloud user session
+      // Dynamically load Cloud user session & trade history
       try {
         const rawUser = localStorage.getItem('strike_smart_user');
         if (rawUser) {
@@ -2304,8 +2325,15 @@
           if (nameEl && u.name) nameEl.innerText = u.name;
           if (userSub) {
             const ident = u.email || u.phone || u.identifier || 'Verified';
-            const prov = u.provider || 'Google Cloud Verified';
+            const prov = u.provider || 'Cloud Account';
             userSub.innerHTML = `Logged in as: <strong class="text-slate-800">${u.name}</strong> (${ident}) • <span class="text-emerald-600 font-bold">${prov}</span>`;
+          }
+          if (typeof fetchUserTradesFromCloud === 'function' && u.uid) {
+            fetchUserTradesFromCloud(u.uid).then(summary => {
+              if (summary && summary.total_trades > 0) {
+                console.log(`[CLOUD_DB] Loaded ${summary.total_trades} trades for ${u.name}. Net P&L: ₹${summary.total_net_pnl_inr}`);
+              }
+            });
           }
         }
       } catch (err) {
@@ -2521,7 +2549,8 @@
           badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-[#3b5bfd] border border-blue-200 shadow-xs whitespace-nowrap';
           badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#3b5bfd] animate-pulse"></span> Paper Trading Active';
         }
-        if (userSub) userSub.innerHTML = 'Logged in as: <strong class="text-slate-800" id="user-name-display">Deepak Sharma</strong> (deepakmishra313001@gmail.com) • <span class="text-blue-600 font-bold">Paper Sim Environment</span>';
+        const uObj = (typeof checkAuthSession === 'function' ? checkAuthSession() : null) || { name: 'Trader', identifier: 'Paper Sim' };
+        if (userSub) userSub.innerHTML = `Logged in as: <strong class="text-slate-800" id="user-name-display">${uObj.name}</strong> (${uObj.identifier || ''}) • <span class="text-blue-600 font-bold">Paper Sim Environment</span>`;
         if (sidebarIcon) {
           sidebarIcon.className = 'w-8 h-8 rounded-xl bg-blue-600 text-white font-black text-xs flex items-center justify-center shadow';
           sidebarIcon.innerText = 'PAPER';
@@ -2549,7 +2578,8 @@
           badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs whitespace-nowrap';
           badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Dhan Live Execution';
         }
-        if (userSub) userSub.innerHTML = 'Logged in as: <strong class="text-slate-800" id="user-name-display">Deepak Sharma</strong> • <span class="text-emerald-700 font-bold">DhanHQ Client: DH882941 (Live)</span>';
+        const uObjLive = (typeof checkAuthSession === 'function' ? checkAuthSession() : null) || { name: 'Trader' };
+        if (userSub) userSub.innerHTML = `Logged in as: <strong class="text-slate-800" id="user-name-display">${uObjLive.name}</strong> • <span class="text-emerald-700 font-bold">DhanHQ Client: DH882941 (Live)</span>`;
         if (sidebarIcon) {
           sidebarIcon.className = 'w-8 h-8 rounded-xl bg-emerald-600 text-white font-black text-xs flex items-center justify-center shadow';
           sidebarIcon.innerText = 'DH';

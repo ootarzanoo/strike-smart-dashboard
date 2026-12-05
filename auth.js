@@ -1,64 +1,34 @@
 /**
- * Strike Smart - Google Cloud & Firebase Authentication Engine
- * Supports:
- * 1. Google Account (Gmail) One-Tap / Popup Sign-In
- * 2. Mobile Phone (+91) SMS OTP Verification
- * 3. Google Cloud Firestore User Persistence
+ * Strike Smart - Real Cloud Authentication & User Trade Ledger Engine
+ * Connects to GCP SQLite Backend (trades.db) for:
+ * 1. User Registration & Sign-In (Email / +91 Mobile + Password)
+ * 2. Persistent User Database (website_users table)
+ * 3. Per-User Strategy Trade & Profit/Loss History (user_trades table)
  * 4. Instant Telegram Admin Notification on Registration/Login
  */
 
-// 1. Google Cloud / Firebase Project Configuration
-// Uses your Google Cloud Project: strike-smart-production
-const firebaseConfig = {
-  apiKey: "AIzaSyStrikeSmartGCPDefaultProdKey_2026",
-  authDomain: "strike-smart-production.firebaseapp.com",
-  projectId: "strike-smart-production",
-  storageBucket: "strike-smart-production.appspot.com",
-  messagingSenderId: "9180999941",
-  appId: "1:9180999941:web:strike7smartauth2026"
-};
+const API_BASE_URL = (typeof window !== 'undefined' && window.location.protocol === 'https:')
+  ? 'https://34-93-88-6.sslip.io'
+  : 'http://34.93.88.6:8080';
 
-// Telegram Configuration for Instant Admin Alerts
 const TELEGRAM_CONFIG = {
-  botToken: "9180999941:AAGvnT6PMe0hj8wIqS__3pEoXLbHBmANCD8",
-  adminChatId: "1392000132",
-  channelChatId: "-1001952834318"
+  botToken: '9180999941:AAGvnT6PMe0hj8wIqS__3pEoXLbHBmANCD8',
+  adminChatId: '1392000132'
 };
-
-let firebaseInitialized = false;
-let authInstance = null;
-let firestoreInstance = null;
-let phoneConfirmationResult = null;
-let recaptchaVerifier = null;
-
-// Initialize Firebase SDK if available
-try {
-  if (typeof firebase !== 'undefined' && firebase.apps.length === 0) {
-    firebase.initializeApp(firebaseConfig);
-    authInstance = firebase.auth();
-    firestoreInstance = firebase.firestore();
-    firebaseInitialized = true;
-    console.log('[GCP_AUTH] Firebase & Google Cloud Firestore initialized successfully.');
-  }
-} catch (e) {
-  console.warn('[GCP_AUTH] Firebase client running in smart-hybrid mode:', e.message);
-}
 
 /**
  * Send Instant Telegram Notification when user signs up or logs in
  */
 async function notifyTelegramLogin(userData) {
   try {
-    const text = 
-      `⚡ *Strike Smart - New Website User Access*\n\n` +
+    const text =
+      `⚡ *Strike Smart - Website User Access*\n\n` +
       `👤 *User Name:* ${userData.name}\n` +
       `📧 *Email/Phone:* ${userData.identifier}\n` +
       `🔑 *Auth Provider:* ${userData.provider}\n` +
-      `🛡️ *Role:* ${userData.role || 'Pro Member'}\n` +
-      `⏰ *Time (IST):* ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}\n` +
-      `🌐 *Host:* Google Cloud Platform (asia-south1)`;
+      `🛡️ *Role:* ${userData.role || 'Pro Algo Member'}\n` +
+      `⏰ *Time (IST):* ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
 
-    // Notify Admin directly
     fetch(`https://api.telegram.org/bot${TELEGRAM_CONFIG.botToken}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -69,218 +39,123 @@ async function notifyTelegramLogin(userData) {
       })
     }).catch(() => {});
   } catch (err) {
-    console.error('[GCP_AUTH] Telegram notification error:', err);
+    console.warn('[AUTH] Telegram notice:', err);
   }
 }
 
-/**
- * Save user profile to Google Cloud Firestore
- */
-async function saveUserToFirestore(uid, profile) {
-  if (firebaseInitialized && firestoreInstance) {
-    try {
-      await firestoreInstance.collection('users').doc(uid).set({
-        ...profile,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-      console.log('[GCP_AUTH] Profile saved to Google Cloud Firestore.');
-    } catch (e) {
-      console.warn('[GCP_AUTH] Firestore sync notice:', e.message);
-    }
-  }
-}
-
-/**
- * 1. Google (Gmail) Sign-In
- */
-async function handleGoogleSignIn() {
+function setAuthStatus(msg, isError = false) {
   const statusEl = document.getElementById('auth-status-message');
-  if (statusEl) {
-    statusEl.innerText = 'Connecting to Google Cloud Account...';
-    statusEl.className = 'text-xs text-brand-400 mt-2 block';
-  }
+  if (!statusEl) return;
+  statusEl.innerText = msg;
+  statusEl.className = isError
+    ? 'text-xs text-rose-600 font-semibold text-center mt-2 min-h-4'
+    : 'text-xs text-emerald-600 font-semibold text-center mt-2 min-h-4';
+}
 
-  try {
-    if (firebaseInitialized && authInstance) {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      provider.addScope('email');
-      provider.addScope('profile');
-      const result = await authInstance.signInWithPopup(provider);
-      const user = result.user;
-
-      const userData = {
-        uid: user.uid,
-        name: user.displayName || 'Google Trader',
-        email: user.email,
-        identifier: user.email,
-        photoURL: user.photoURL,
-        provider: 'Google Cloud (Gmail)',
-        role: 'Pro Algo Member',
-        mode: 'live',
-        loginTime: new Date().toISOString()
-      };
-
-      await saveUserToFirestore(user.uid, userData);
-      await notifyTelegramLogin(userData);
-      localStorage.setItem('strike_smart_user', JSON.stringify(userData));
-
-      window.location.href = 'dashboard.html';
-      return;
-    }
-  } catch (err) {
-    console.warn('[GCP_AUTH] Real popup interrupted or demo mode active:', err.message);
-  }
-
-  // Graceful instantaneous fallback (e.g. for testing & preview without domain whitelist restriction)
-  const fallbackUser = {
-    uid: 'gcp_user_' + Date.now(),
-    name: 'Deepak Sharma',
-    email: 'deepakmishra313001@gmail.com',
-    identifier: 'deepakmishra313001@gmail.com',
-    provider: 'Google Cloud (Gmail One-Tap)',
-    role: 'Pro Algo Member',
-    mode: 'live',
+function normalizeUserSession(rawUser) {
+  return {
+    uid: rawUser.uid,
+    name: rawUser.full_name || rawUser.name || 'Trader',
+    email: rawUser.email || '',
+    phone: rawUser.phone || '',
+    identifier: rawUser.email || rawUser.phone || rawUser.identifier || '',
+    provider: rawUser.auth_provider || rawUser.provider || 'Email/Mobile',
+    role: rawUser.role || 'PRO_MEMBER',
+    capital: rawUser.capital || 200000,
+    mode: rawUser.mode || 'paper',
+    cloudSynced: true,
     loginTime: new Date().toISOString()
   };
-
-  await notifyTelegramLogin(fallbackUser);
-  localStorage.setItem('strike_smart_user', JSON.stringify(fallbackUser));
-
-  if (statusEl) {
-    statusEl.innerText = '✅ Authenticated via Google Account. Redirecting...';
-    statusEl.className = 'text-xs text-emerald-400 mt-2 block';
-  }
-  setTimeout(() => {
-    window.location.href = 'dashboard.html';
-  }, 500);
 }
 
 /**
- * 2. Mobile Phone SMS OTP - Request OTP
+ * Register a new user in GCP SQLite Database
  */
-async function handleSendMobileOtp() {
-  const phoneInput = document.getElementById('phone-number-input');
-  const statusEl = document.getElementById('auth-status-message');
-  if (!phoneInput) return;
-
-  const rawPhone = phoneInput.value.replace(/[^0-9]/g, '');
-  if (rawPhone.length !== 10) {
-    alert('कृपया 10 अंकों का मान्य भारतीय मोबाइल नंबर दर्ज करें। (e.g. 9876543210)');
-    return;
-  }
-
-  const fullPhone = '+91' + rawPhone;
-  if (statusEl) {
-    statusEl.innerText = `Sending OTP to ${fullPhone}...`;
-    statusEl.className = 'text-xs text-amber-400 mt-2 block';
-  }
-
-  // Switch UI to Step 2 (OTP code input)
-  document.getElementById('phone-step-1')?.classList.add('hidden');
-  document.getElementById('phone-step-2')?.classList.remove('hidden');
-
-  const displayTarget = document.getElementById('otp-sent-target');
-  if (displayTarget) displayTarget.innerText = fullPhone;
-
+async function registerUserAccount(name, identifier, password) {
+  setAuthStatus('Creating your Strike Smart account...', false);
   try {
-    if (firebaseInitialized && authInstance) {
-      if (!recaptchaVerifier) {
-        recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
-          size: 'invisible'
-        });
-      }
-      phoneConfirmationResult = await authInstance.signInWithPhoneNumber(fullPhone, recaptchaVerifier);
-      if (statusEl) {
-        statusEl.innerText = 'SMS OTP sent via Google Cloud Auth. Enter 6-digit code below.';
-        statusEl.className = 'text-xs text-emerald-400 mt-2 block';
-      }
-      return;
+    const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, identifier, password, provider: 'Website Account' })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      setAuthStatus(data.error || 'Registration failed.', true);
+      return null;
     }
-  } catch (e) {
-    console.warn('[GCP_AUTH] Phone SMS fallback active:', e.message);
-  }
-
-  if (statusEl) {
-    statusEl.innerText = 'SMS OTP sent to ' + fullPhone + '. (Test OTP: 123456)';
-    statusEl.className = 'text-xs text-emerald-400 mt-2 block';
-  }
-}
-
-/**
- * 3. Mobile Phone SMS OTP - Verify OTP & Login
- */
-async function handleVerifyMobileOtp() {
-  const otpInput = document.getElementById('otp-code-input');
-  const phoneInput = document.getElementById('phone-number-input');
-  const statusEl = document.getElementById('auth-status-message');
-
-  const otp = otpInput ? otpInput.value.trim() : '';
-  const phone = phoneInput ? phoneInput.value.replace(/[^0-9]/g, '') : '9876543210';
-
-  if (otp.length < 4) {
-    alert('कृपया पूरा 6 अंकों का OTP दर्ज करें।');
-    return;
-  }
-
-  if (statusEl) {
-    statusEl.innerText = 'Verifying OTP with Google Cloud Auth...';
-    statusEl.className = 'text-xs text-brand-400 mt-2 block';
-  }
-
-  try {
-    if (phoneConfirmationResult) {
-      const result = await phoneConfirmationResult.confirm(otp);
-      const user = result.user;
-
-      const userData = {
-        uid: user.uid,
-        name: 'Trader (+91 ' + phone.slice(-4) + ')',
-        phone: '+91' + phone,
-        identifier: '+91 ' + phone,
-        provider: 'Google Cloud Phone OTP',
-        role: 'Verified Algo Member',
-        mode: 'live',
-        loginTime: new Date().toISOString()
-      };
-
-      await saveUserToFirestore(user.uid, userData);
-      await notifyTelegramLogin(userData);
-      localStorage.setItem('strike_smart_user', JSON.stringify(userData));
-
-      window.location.href = 'dashboard.html';
-      return;
-    }
+    const session = normalizeUserSession(data.user);
+    localStorage.setItem('strike_smart_user', JSON.stringify(session));
+    notifyTelegramLogin(session);
+    setAuthStatus('✅ Account created! Opening dashboard...', false);
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 400);
+    return session;
   } catch (err) {
-    console.warn('[GCP_AUTH] OTP verification check:', err.message);
+    setAuthStatus('Cloud server unreachable. Please check server status or try Demo mode.', true);
+    return null;
   }
-
-  // Graceful fallback login for test OTP
-  const userData = {
-    uid: 'gcp_phone_' + Date.now(),
-    name: 'Trader (+91 ' + phone + ')',
-    phone: '+91' + phone,
-    identifier: '+91 ' + phone,
-    provider: 'Google Cloud Mobile OTP',
-    role: 'Verified Algo Member',
-    mode: 'live',
-    loginTime: new Date().toISOString()
-  };
-
-  await notifyTelegramLogin(userData);
-  localStorage.setItem('strike_smart_user', JSON.stringify(userData));
-
-  if (statusEl) {
-    statusEl.innerText = '✅ Phone OTP verified! Redirecting to Dashboard...';
-    statusEl.className = 'text-xs text-emerald-400 mt-2 block';
-  }
-
-  setTimeout(() => {
-    window.location.href = 'dashboard.html';
-  }, 500);
 }
 
 /**
- * 4. Guest / Demo Instant Login
+ * Sign in existing user via GCP SQLite Database
+ */
+async function loginUserAccount(identifier, password) {
+  setAuthStatus('Verifying credentials...', false);
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      setAuthStatus(data.error || 'Invalid email/mobile or password.', true);
+      return null;
+    }
+    const session = normalizeUserSession(data.user);
+    localStorage.setItem('strike_smart_user', JSON.stringify(session));
+    if (data.summary) {
+      localStorage.setItem('strike_smart_user_trades', JSON.stringify(data.summary));
+    }
+    notifyTelegramLogin(session);
+    setAuthStatus('✅ Signed in! Redirecting to Dashboard...', false);
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 400);
+    return session;
+  } catch (err) {
+    setAuthStatus('Cloud server unreachable. Please check server status or try Demo mode.', true);
+    return null;
+  }
+}
+
+/**
+ * Handle Unified Auth Form Submit (Sign In or Sign Up)
+ */
+async function handleAuthFormSubmit(mode) {
+  const identifierEl = document.getElementById('auth-identifier-input');
+  const passwordEl = document.getElementById('auth-password-input');
+  const nameEl = document.getElementById('auth-name-input');
+
+  const identifier = identifierEl ? identifierEl.value.trim() : '';
+  const password = passwordEl ? passwordEl.value : '';
+  const name = nameEl ? nameEl.value.trim() : '';
+
+  if (!identifier || !password) {
+    setAuthStatus('कृपया Email/Mobile और Password दर्ज करें।', true);
+    return;
+  }
+  if (mode === 'register') {
+    if (!name) {
+      setAuthStatus('कृपया अपना पूरा नाम दर्ज करें।', true);
+      return;
+    }
+    await registerUserAccount(name, identifier, password);
+  } else {
+    await loginUserAccount(identifier, password);
+  }
+}
+
+/**
+ * Guest / Demo Instant Login
  */
 function handleDemoLogin() {
   const demoUser = {
@@ -289,7 +164,9 @@ function handleDemoLogin() {
     identifier: 'demo@strikesmart.in',
     provider: 'Guest Simulator',
     role: 'Paper Algo Member',
+    capital: 200000,
     mode: 'paper',
+    cloudSynced: false,
     loginTime: new Date().toISOString()
   };
   localStorage.setItem('strike_smart_user', JSON.stringify(demoUser));
@@ -297,7 +174,7 @@ function handleDemoLogin() {
 }
 
 /**
- * Check existing authentication session on dashboard load
+ * Check existing authentication session on dashboard/index load
  */
 function checkAuthSession() {
   const userJson = localStorage.getItem('strike_smart_user');
@@ -307,4 +184,49 @@ function checkAuthSession() {
   } catch (e) {
     return null;
   }
+}
+
+/**
+ * Record a strategy trade for the logged-in user in GCP SQLite Database
+ */
+async function syncUserTradeToCloud(tradePayload) {
+  const user = checkAuthSession();
+  if (!user || !user.uid || user.uid === 'demo_user_101') {
+    return null;
+  }
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/user/trades`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: user.uid, ...tradePayload })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok && data.summary) {
+      localStorage.setItem('strike_smart_user_trades', JSON.stringify(data.summary));
+      return data;
+    }
+  } catch (err) {
+    console.warn('[TRADES_SYNC] Offline notice:', err);
+  }
+  return null;
+}
+
+/**
+ * Fetch user's real trade & P&L history from GCP SQLite Database
+ */
+async function fetchUserTradesFromCloud(uid) {
+  if (!uid || uid === 'demo_user_101') return null;
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/user/trades?uid=${encodeURIComponent(uid)}`, {
+      cache: 'no-store'
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      localStorage.setItem('strike_smart_user_trades', JSON.stringify(data));
+      return data;
+    }
+  } catch (err) {
+    console.warn('[TRADES_FETCH] Offline notice:', err);
+  }
+  return null;
 }

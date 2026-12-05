@@ -231,76 +231,87 @@
   <button onclick="guestAccess()" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Guest</button>
 </div>
 
-<!-- ============ SIGN-IN MODAL (GOOGLE CLOUD IDENTITY) ============ -->
+<!-- ============ SIGN-IN / REGISTER MODAL (CLOUD DATABASE AUTH) ============ -->
 <div id="auth" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-slate-100 relative">
     <div class="flex justify-between items-start">
       <div>
         <div class="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-brand uppercase tracking-wider mb-1">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          Google Cloud Secure Access
+          Strike Smart Cloud Account
         </div>
         <h2 id="authTitle" class="font-extrabold text-xl text-slate-900">Sign in to Strike Smart</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Use your Google Account or Mobile OTP</p>
+        <p class="text-xs text-slate-500 mt-0.5">Save your strategies &amp; trade P&amp;L history</p>
       </div>
       <button onclick="closeAuth()" aria-label="Close" class="text-2xl leading-none text-slate-400 hover:text-slate-600 transition-colors">&times;</button>
     </div>
 
-    <!-- 1. Google (Gmail) One-Tap Login -->
-    <button onclick="handleGoogleSignIn()" class="mt-5 w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm shadow-xs flex items-center justify-center gap-3 active:scale-95 transition-all">
-      <svg class="w-5 h-5" viewBox="0 0 24 24">
-        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-      </svg>
-      <span>Continue with Google (Gmail)</span>
-    </button>
-
-    <div class="flex items-center gap-3 my-3">
-      <div class="h-px bg-slate-200 flex-1"></div>
-      <span class="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Or Mobile SMS OTP</span>
-      <div class="h-px bg-slate-200 flex-1"></div>
+    <!-- Mode Switcher: Sign In vs Create Account -->
+    <div class="mt-4 flex p-1 bg-slate-100 rounded-2xl text-xs font-bold">
+      <button type="button" id="tab-signin" onclick="switchAuthMode('login')" class="flex-1 py-2 rounded-xl bg-white text-slate-900 shadow-xs transition-all">Sign In</button>
+      <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="flex-1 py-2 rounded-xl text-slate-500 hover:text-slate-900 transition-all">Create Account</button>
     </div>
 
-    <!-- 2. Mobile Phone (+91) OTP Login -->
-    <div id="stepPhone">
-      <div class="flex gap-2">
-        <span class="px-3.5 py-3 rounded-xl bg-slate-100 text-sm font-mono font-bold text-slate-600 select-none">🇮🇳 +91</span>
-        <input id="phone-number-input" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" class="flex-1 min-w-0 px-3.5 py-3 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:border-brand">
+    <form id="authForm" onsubmit="event.preventDefault(); handleAuthFormSubmit(currentAuthMode);" class="mt-4 space-y-3">
+      <div id="auth-name-wrap" class="hidden">
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Full Name</label>
+        <input id="auth-name-input" type="text" placeholder="e.g. Rahul Verma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand">
       </div>
-      <button onclick="handleSendMobileOtp()" class="mt-3 w-full py-3 rounded-2xl bg-brand text-white font-bold text-sm shadow-md hover:bg-blue-700 active:scale-95 transition-all">
-        📱 Send SMS OTP
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Email or 10-digit Mobile</label>
+        <input id="auth-identifier-input" type="text" required placeholder="name@gmail.com or 9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand">
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
+        <input id="auth-password-input" type="password" required minlength="4" placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand">
+      </div>
+      <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-2xl bg-brand text-white font-bold text-sm shadow-md hover:bg-blue-700 active:scale-95 transition-all">
+        Sign In &amp; Open Dashboard
       </button>
-    </div>
-
-    <div id="phone-step-2" class="hidden">
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 mb-2">
-        <div class="flex justify-between text-xs text-slate-500 mb-1">
-          <span>OTP Sent to:</span>
-          <span id="otp-sent-target" class="font-mono font-bold text-brand">+91 ...</span>
-        </div>
-        <input id="otp-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" class="w-full text-center tracking-[0.5em] font-mono font-bold text-lg py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-brand bg-white">
-      </div>
-      <button onclick="handleVerifyMobileOtp()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md active:scale-95 transition-all">
-        ✅ Verify &amp; Open Dashboard
-      </button>
-      <div class="text-center mt-2">
-        <button type="button" onclick="document.getElementById('phone-step-2').classList.add('hidden'); document.getElementById('stepPhone').classList.remove('hidden');" class="text-[11px] text-slate-500 hover:text-brand underline">Change Number</button>
-      </div>
-    </div>
-
-    <!-- Recaptcha Container (Invisible) -->
-    <div id="recaptcha-container"></div>
+    </form>
 
     <p id="auth-status-message" class="text-xs text-center mt-2 min-h-4"></p>
 
-    <!-- 3. Guest Simulator Preview -->
-    <button onclick="handleDemoLogin()" class="mt-1 w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs active:scale-95 transition-all">
+    <div class="flex items-center gap-3 my-3">
+      <div class="h-px bg-slate-200 flex-1"></div>
+      <span class="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Or Quick Preview</span>
+      <div class="h-px bg-slate-200 flex-1"></div>
+    </div>
+
+    <!-- Guest Simulator Preview -->
+    <button onclick="handleDemoLogin()" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs active:scale-95 transition-all">
       ⚡ 1-Click Guest Access (Paper Sim)
     </button>
   </div>
 </div>
+<script>
+let currentAuthMode = 'login';
+function switchAuthMode(mode) {
+  currentAuthMode = mode;
+  const nameWrap = document.getElementById('auth-name-wrap');
+  const tabIn = document.getElementById('tab-signin');
+  const tabReg = document.getElementById('tab-register');
+  const btn = document.getElementById('auth-submit-btn');
+  const title = document.getElementById('authTitle');
+  if (mode === 'register') {
+    nameWrap?.classList.remove('hidden');
+    tabReg?.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+    tabReg?.classList.remove('text-slate-500');
+    tabIn?.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+    tabIn?.classList.add('text-slate-500');
+    if (btn) btn.textContent = 'Create Account & Start Trading';
+    if (title) title.textContent = 'Create Strike Smart Account';
+  } else {
+    nameWrap?.classList.add('hidden');
+    tabIn?.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+    tabIn?.classList.remove('text-slate-500');
+    tabReg?.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+    tabReg?.classList.add('text-slate-500');
+    if (btn) btn.textContent = 'Sign In & Open Dashboard';
+    if (title) title.textContent = 'Sign in to Strike Smart';
+  }
+}
+</script>
 
 <script>
 /* ============ PRODUCT DATA ============ */
