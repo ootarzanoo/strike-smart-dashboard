@@ -7,9 +7,7 @@
  * 4. Instant Telegram Admin Notification on Registration/Login
  */
 
-const API_BASE_URL = (typeof window !== 'undefined' && window.location.protocol === 'https:')
-  ? 'https://34-93-88-6.sslip.io'
-  : 'https://34.93.88.6.sslip.io';
+const API_BASE_URL = 'https://34.93.88.6.sslip.io';
 
 // Google Cloud / Firebase Project Configuration (strikesmart-77714)
 const firebaseConfig = {
