@@ -2849,23 +2849,32 @@
 
     async function loadStrategyAnalytics() {
       const strat = document.getElementById('ledger-strategy-filter')?.value || 'ALL';
-      const user = (typeof checkAuthSession === 'function') ? checkAuthSession() : null;
+      let user = null;
+      try { user = (typeof checkAuthSession === 'function') ? checkAuthSession() : null; } catch (_) {}
       const uidParam = (user && user.uid && user.uid !== 'demo_user_101') ? `&uid=${encodeURIComponent(user.uid)}` : '';
       const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'https://34.93.88.6.sslip.io';
 
+      const _fetchJson = async (url) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const r = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+          if (r.ok) return await r.json();
+        } finally {
+          clearTimeout(t);
+        }
+        return null;
+      };
+
       let data = null;
       try {
-        const res = await fetchWithTimeout(`${base}/api/strategy_analytics?strategy=${encodeURIComponent(strat)}&period=${encodeURIComponent(activeLedgerPeriod)}${uidParam}`, { cache: 'no-store' }, 2500);
-        if (res.ok) data = await res.json();
+        data = await _fetchJson(`${base}/api/strategy_analytics?strategy=${encodeURIComponent(strat)}&period=${encodeURIComponent(activeLedgerPeriod)}${uidParam}`);
         if (uidParam && (!data || !data.rows || data.rows.length === 0)) {
-          const engRes = await fetchWithTimeout(`${base}/api/strategy_analytics?strategy=${encodeURIComponent(strat)}&period=${encodeURIComponent(activeLedgerPeriod)}`, { cache: 'no-store' }, 2500);
-          if (engRes.ok) {
-            const engData = await engRes.json();
-            if (engData && engData.rows && engData.rows.length > 0) data = engData;
-          }
+          const engData = await _fetchJson(`${base}/api/strategy_analytics?strategy=${encodeURIComponent(strat)}&period=${encodeURIComponent(activeLedgerPeriod)}`);
+          if (engData && engData.rows && engData.rows.length > 0) data = engData;
         }
       } catch (e) {
-        // Fallback to cached user trades if offline
+        console.warn('Trade Ledger fetch fallback:', e);
       }
 
       if (!data) {
