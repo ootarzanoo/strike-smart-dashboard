@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Strike Smart - User Trading Dashboard</title>
   <script>
-    // Strict Auth Guard: Block direct unauthenticated access to dashboard.html
+    // Strict Auth Guard & v2 Isolation Cache Cleanup
     (function () {
       try {
+        if (localStorage.getItem('ss_isolation_v2') !== '1') {
+          localStorage.removeItem('strike_smart_user_trades');
+          localStorage.removeItem('ss_active_tab');
+          localStorage.setItem('ss_isolation_v2', '1');
+        }
         var raw = localStorage.getItem('strike_smart_user');
         if (!raw) { window.location.replace('index.html'); return; }
         var u = JSON.parse(raw);
@@ -2243,14 +2248,23 @@
         if (typeof firebase !== 'undefined' && firebase.auth) {
           firebase.auth().onAuthStateChanged((fbUser) => {
             if (fbUser) {
-              const fbName = fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : '') || fbUser.phoneNumber || 'Trader';
-              hydrateUserProfileUI({
-                name: fbName,
-                email: fbUser.email || '',
-                phone: fbUser.phoneNumber || '',
-                photoURL: fbUser.photoURL || '',
-                provider: fbUser.email ? 'Google (Firebase)' : 'Mobile OTP (Firebase)'
-              });
+              const curRaw = localStorage.getItem('strike_smart_user');
+              const cur = curRaw ? JSON.parse(curRaw) : null;
+              const curIdent = (cur && (cur.email || cur.phone || cur.identifier || '')).toLowerCase();
+              const fbIdent = (fbUser.email || fbUser.phoneNumber || '').toLowerCase();
+              if (cur && curIdent && fbIdent && curIdent === fbIdent) {
+                const fbName = fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : '') || fbUser.phoneNumber || 'Trader';
+                hydrateUserProfileUI({
+                  name: fbName,
+                  email: fbUser.email || '',
+                  phone: fbUser.phoneNumber || '',
+                  photoURL: fbUser.photoURL || '',
+                  provider: fbUser.email ? 'Google (Firebase)' : 'Mobile OTP (Firebase)'
+                });
+              } else if (cur && curIdent && fbIdent && curIdent !== fbIdent) {
+                // Purge mismatched stale Firebase IndexedDB session so it never leaks across users
+                try { firebase.auth().signOut(); } catch (_) {}
+              }
             }
           });
         }
