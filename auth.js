@@ -164,6 +164,11 @@ async function syncOAuthUserToCloud(name, identifier, provider, uid = null, phot
       // Preserve higher/local capital if cloud hasn't synced yet
       if (cached && cached.capital && !session.capital) {
         session.capital = cached.capital;
+        fetchWithTimeout(`${API_BASE_URL}/api/user/capital`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: session.uid, capital: cached.capital })
+        }, 2500).catch(() => {});
       }
       localStorage.setItem('strike_smart_user', JSON.stringify(session));
       _saveUserCache(session);
