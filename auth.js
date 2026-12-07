@@ -9,6 +9,78 @@
 
 const API_BASE_URL = 'https://34.93.88.6.sslip.io';
 
+// Auth0 Branded Universal Login Configuration (Strike Smart)
+const auth0Config = {
+  domain: 'dev-f2ijfilhd10qdruo.us.auth0.com',
+  clientId: '3A6SOKeMyoYVQ2RzqpCa17qW0T9Cd6O1'
+};
+
+let auth0ClientPromise = null;
+function getAuth0Client() {
+  if (auth0ClientPromise) return auth0ClientPromise;
+  if (typeof window === 'undefined' || typeof window.auth0 === 'undefined' || !window.auth0.createAuth0Client) {
+    return Promise.resolve(null);
+  }
+  const redirectUri = `${window.location.origin}/strike-smart-dashboard/index.html`;
+  auth0ClientPromise = window.auth0.createAuth0Client({
+    domain: auth0Config.domain,
+    clientId: auth0Config.clientId,
+    authorizationParams: { redirect_uri: redirectUri },
+    cacheLocation: 'localstorage'
+  }).catch((err) => {
+    console.warn('[AUTH0] Init error:', err);
+    return null;
+  });
+  return auth0ClientPromise;
+}
+
+window.auth0Logout = async function () {
+  try {
+    const client = await getAuth0Client();
+    if (client) {
+      await client.logout({
+        logoutParams: { returnTo: `${window.location.origin}/strike-smart-dashboard/index.html` }
+      });
+      return;
+    }
+  } catch (e) {
+    console.warn('[AUTH0] Logout fallback:', e);
+  }
+  window.location.href = 'index.html';
+};
+
+// Handle Auth0 Universal Login redirect callback on index.html
+if (typeof window !== 'undefined') {
+  window.addEventListener('DOMContentLoaded', async () => {
+    const q = new URLSearchParams(window.location.search);
+    if ((q.has('code') || q.has('error')) && q.has('state')) {
+      setAuthStatus('Verifying Strike Smart login...', false);
+      try {
+        const client = await getAuth0Client();
+        if (client && q.has('code')) {
+          await client.handleRedirectCallback();
+          const a0User = await client.getUser();
+          window.history.replaceState({}, document.title, window.location.pathname);
+          if (a0User) {
+            const name = a0User.name || (a0User.email ? a0User.email.split('@')[0] : 'Trader');
+            const ident = a0User.email || a0User.sub;
+            const session = await syncOAuthUserToCloud(name, ident, 'Auth0 (Strike Smart)', a0User.sub, a0User.picture || '');
+            notifyTelegramLogin(session);
+            setAuthStatus('✅ Verified! Opening Dashboard...', false);
+            setTimeout(() => { window.location.href = 'dashboard.html'; }, 350);
+          }
+        } else if (q.has('error')) {
+          setAuthStatus(q.get('error_description') || 'Auth0 login failed.', true);
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (err) {
+        console.warn('[AUTH0] Callback error:', err);
+        setAuthStatus('Login verification failed. Please try again.', true);
+      }
+    }
+  });
+}
+
 // Google Cloud / Firebase Project Configuration (strikesmart-77714)
 const firebaseConfig = {
   apiKey: "AIzaSyDIFRBpQllTF4iKmAKXQouJ_HZ96hi4LC4",
@@ -264,7 +336,21 @@ async function loginUserAccount(identifier, password) {
  * 1. Google (Gmail) Sign-In
  */
 async function handleGoogleSignIn() {
-  setAuthStatus('Connecting to Google Account...', false);
+  setAuthStatus('Opening Strike Smart Secure Login...', false);
+
+  try {
+    const a0Client = await getAuth0Client();
+    if (a0Client && auth0Config.domain && !auth0Config.domain.includes('YOUR_')) {
+      await a0Client.loginWithRedirect({
+        authorizationParams: {
+          redirect_uri: `${window.location.origin}/strike-smart-dashboard/index.html`
+        }
+      });
+      return;
+    }
+  } catch (err) {
+    console.warn('[AUTH0] Redirect error, falling back:', err);
+  }
 
   try {
     if (firebaseInitialized && authInstance && !firebaseConfig.apiKey.includes('DefaultProdKey')) {

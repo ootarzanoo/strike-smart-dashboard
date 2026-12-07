@@ -31,6 +31,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.31.0/auth0-spa-js.production.js"></script>
   <script src="auth.js"></script>
   <style>
     body {
@@ -3002,6 +3003,10 @@
       if (confirm('Are you sure you want to sign out of Strike Smart?')) {
         localStorage.removeItem('strike_smart_user');
         try { if (typeof firebase !== 'undefined' && firebase.auth) firebase.auth().signOut(); } catch (_) {}
+        if (typeof window.auth0Logout === 'function') {
+          window.auth0Logout();
+          return;
+        }
         window.location.href = 'index.html';
       }
     }
