@@ -66,6 +66,7 @@ if (typeof window !== 'undefined') {
             const ident = a0User.email || a0User.sub;
             const session = await syncOAuthUserToCloud(name, ident, 'Auth0 (Strike Smart)', a0User.sub, a0User.picture || '');
             notifyTelegramLogin(session);
+            try { localStorage.setItem('ss_active_tab', 'tab-overview'); } catch (_) {}
             setAuthStatus('✅ Verified! Opening Dashboard...', false);
             setTimeout(() => { window.location.href = 'dashboard.html'; }, 350);
           }
