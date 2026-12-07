@@ -2857,6 +2857,13 @@
       try {
         const res = await fetchWithTimeout(`${base}/api/strategy_analytics?strategy=${encodeURIComponent(strat)}&period=${encodeURIComponent(activeLedgerPeriod)}${uidParam}`, { cache: 'no-store' }, 2500);
         if (res.ok) data = await res.json();
+        if (uidParam && (!data || !data.rows || data.rows.length === 0)) {
+          const engRes = await fetchWithTimeout(`${base}/api/strategy_analytics?strategy=${encodeURIComponent(strat)}&period=${encodeURIComponent(activeLedgerPeriod)}`, { cache: 'no-store' }, 2500);
+          if (engRes.ok) {
+            const engData = await engRes.json();
+            if (engData && engData.rows && engData.rows.length > 0) data = engData;
+          }
+        }
       } catch (e) {
         // Fallback to cached user trades if offline
       }
