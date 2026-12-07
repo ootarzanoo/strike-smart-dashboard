@@ -2851,7 +2851,7 @@
       const strat = document.getElementById('ledger-strategy-filter')?.value || 'ALL';
       const user = (typeof checkAuthSession === 'function') ? checkAuthSession() : null;
       const uidParam = (user && user.uid && user.uid !== 'demo_user_101') ? `&uid=${encodeURIComponent(user.uid)}` : '';
-      const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://34.93.88.6:8080';
+      const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'https://34.93.88.6.sslip.io';
 
       let data = null;
       try {
@@ -3185,7 +3185,7 @@
     }
 
     async function _fetchLiveChartFromBackend(symbol, tf) {
-      const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://34.93.88.6:8080';
+      const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'https://34.93.88.6.sslip.io';
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 2500);
       try {

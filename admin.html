@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strike Smart — Admin Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #0b1120; color: #e2e8f0; }
+    .glass-card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.14); }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ADMIN LOGIN GATE -->
+  <div id="admin-login-gate" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-8 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-2xl bg-blue-600 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-blue-600/30">SS</div>
+        <div>
+          <h1 class="text-xl font-black text-white tracking-tight">Strike Smart Admin</h1>
+          <p class="text-xs text-slate-400">User Activity, Trades & Engine Telemetry</p>
+        </div>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase mb-1.5">Admin Email</label>
+          <input id="admin-email" type="email" required placeholder="strikesmart1509@gmail.com"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase mb-1.5">Admin Passcode</label>
+          <input id="admin-passcode" type="password" required placeholder="Enter admin passcode"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+        </div>
+        <div id="admin-login-error" class="hidden text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm shadow-lg shadow-blue-600/30 transition-all">
+          Unlock Admin Console →
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-500 mt-5 text-center">Protected endpoint • Connects to https://34.93.88.6.sslip.io</p>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="admin-app" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Top Header -->
+    <header class="glass-card rounded-3xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-blue-600 flex items-center justify-center font-black text-white shadow-lg shadow-blue-600/30">SS</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-black text-white">Strike Smart • Admin Command Center</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>LIVE
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Signed in as <span id="admin-whoami" class="text-slate-200 font-semibold">--</span> • Last synced <span id="admin-last-sync">--</span></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300 cursor-pointer">
+          <input id="admin-auto-refresh" type="checkbox" checked class="accent-blue-500">
+          <span>Auto-Refresh (15s)</span>
+        </label>
+        <button onclick="fetchAdminOverview()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700">↻ Refresh</button>
+        <button onclick="exportUsersCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">⬇ Export CSV</button>
+        <a href="dashboard.html" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">User Dashboard ↗</a>
+        <button onclick="adminLogout()" class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-xs font-bold text-rose-300 border border-rose-500/30">Logout</button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Total Users</p>
+        <p id="kpi-total-users" class="text-2xl font-black text-white mt-1">--</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Active Today (DAU)</p>
+        <p id="kpi-active-today" class="text-2xl font-black text-emerald-400 mt-1">--</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-slate-400 uppercase">User Trades</p>
+        <p id="kpi-user-trades" class="text-2xl font-black text-blue-400 mt-1">--</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Total Paper Capital</p>
+        <p id="kpi-total-capital" class="text-xl font-black text-white mt-1">--</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Aggregate User P&amp;L</p>
+        <p id="kpi-net-pnl" class="text-xl font-black text-slate-200 mt-1">--</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Engine Trades</p>
+        <p id="kpi-engine-trades" class="text-2xl font-black text-amber-400 mt-1">--</p>
+      </div>
+    </section>
+
+    <!-- Users Directory -->
+    <section class="glass-card rounded-3xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-black text-white">Registered Users &amp; Session Activity</h2>
+          <p class="text-xs text-slate-400">Click any user's Inspect button to view their individual entries, open positions, and trade ledger</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="admin-user-search" type="text" oninput="renderUsersTable()" placeholder="Search name, email, phone..."
+            class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white w-56 focus:outline-none focus:border-blue-500">
+          <select id="admin-provider-filter" onchange="renderUsersTable()"
+            class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none">
+            <option value="ALL">All Providers</option>
+            <option value="Google">Google</option>
+            <option value="Email">Email</option>
+            <option value="Phone">Phone / OTP</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+              <th class="py-3 px-3">User</th>
+              <th class="py-3 px-3">Contact</th>
+              <th class="py-3 px-3">Auth</th>
+              <th class="py-3 px-3">Capital</th>
+              <th class="py-3 px-3">Trades</th>
+              <th class="py-3 px-3">Net P&amp;L</th>
+              <th class="py-3 px-3">Last Login</th>
+              <th class="py-3 px-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Live User Entries & Algo Engine Audit Trail -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <h2 class="text-base font-black text-white">Recent User Entries &amp; Trades</h2>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                <th class="py-2 px-2">User</th>
+                <th class="py-2 px-2">Symbol / Strategy</th>
+                <th class="py-2 px-2">Side</th>
+                <th class="py-2 px-2">Entry</th>
+                <th class="py-2 px-2">Status / P&amp;L</th>
+              </tr>
+            </thead>
+            <tbody id="admin-user-trades-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <h2 class="text-base font-black text-white">Algo Engine Audit Trail (Master Bot)</h2>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                <th class="py-2 px-2">ID</th>
+                <th class="py-2 px-2">Strategy / Symbol</th>
+                <th class="py-2 px-2">Side</th>
+                <th class="py-2 px-2">Entry / Exit</th>
+                <th class="py-2 px-2">Net P&amp;L</th>
+              </tr>
+            </thead>
+            <tbody id="admin-engine-trades-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- USER DRILL-DOWN MODAL -->
+  <div id="user-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-3xl rounded-3xl p-6 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div>
+          <h3 id="modal-user-title" class="text-base font-black text-white">User Trades</h3>
+          <p id="modal-user-subtitle" class="text-xs text-slate-400">--</p>
+        </div>
+        <button onclick="document.getElementById('user-modal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">✕ Close</button>
+      </div>
+      <div class="overflow-y-auto flex-1">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+              <th class="py-2 px-2">Time</th>
+              <th class="py-2 px-2">Strategy</th>
+              <th class="py-2 px-2">Symbol</th>
+              <th class="py-2 px-2">Side</th>
+              <th class="py-2 px-2">Entry / Exit</th>
+              <th class="py-2 px-2">Status</th>
+              <th class="py-2 px-2">Net P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody id="modal-user-trades-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_API_BASE = 'https://34.93.88.6.sslip.io';
+    let adminData = { stats: {}, users: [], recent_user_trades: [], engine_trades: [] };
+    let adminPollTimer = null;
+
+    function fmtInr(val) {
+      const n = Number(val || 0);
+      const sign = n < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const passcode = document.getElementById('admin-passcode').value.trim();
+      const errEl = document.getElementById('admin-login-error');
+      errEl.classList.add('hidden');
+
+      try {
+        const res = await fetch(`${ADMIN_API_BASE}/api/admin/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, passcode })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          errEl.innerText = data.error || 'Invalid credentials.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        sessionStorage.setItem('ss_admin_token', data.token);
+        sessionStorage.setItem('ss_admin_email', data.email);
+        showAdminApp();
+      } catch (err) {
+        errEl.innerText = 'Unable to connect to backend server (https://34.93.88.6.sslip.io).';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function adminLogout() {
+      sessionStorage.removeItem('ss_admin_token');
+      sessionStorage.removeItem('ss_admin_email');
+      if (adminPollTimer) clearInterval(adminPollTimer);
+      location.reload();
+    }
+
+    function showAdminApp() {
+      document.getElementById('admin-login-gate').classList.add('hidden');
+      document.getElementById('admin-app').classList.remove('hidden');
+      document.getElementById('admin-whoami').innerText = sessionStorage.getItem('ss_admin_email') || 'Admin';
+      fetchAdminOverview();
+      if (!adminPollTimer) {
+        adminPollTimer = setInterval(() => {
+          if (document.getElementById('admin-auto-refresh')?.checked) {
+            fetchAdminOverview();
+          }
+        }, 15000);
+      }
+    }
+
+    async function fetchAdminOverview() {
+      const token = sessionStorage.getItem('ss_admin_token');
+      if (!token) return;
+      try {
+        const res = await fetch(`${ADMIN_API_BASE}/api/admin/overview`, {
+          headers: { 'X-Admin-Key': token }
+        });
+        if (res.status === 401) return adminLogout();
+        const data = await res.json();
+        if (!data.ok) return;
+        adminData = data;
+        document.getElementById('admin-last-sync').innerText = new Date().toLocaleTimeString('en-IN');
+
+        const s = data.stats || {};
+        document.getElementById('kpi-total-users').innerText = s.total_users ?? 0;
+        document.getElementById('kpi-active-today').innerText = s.active_today ?? 0;
+        document.getElementById('kpi-user-trades').innerText = s.total_user_trades ?? 0;
+        document.getElementById('kpi-total-capital').innerText = fmtInr(s.total_capital);
+        const pnlEl = document.getElementById('kpi-net-pnl');
+        pnlEl.innerText = fmtInr(s.total_net_pnl);
+        pnlEl.className = `text-xl font-black mt-1 ${(s.total_net_pnl || 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        document.getElementById('kpi-engine-trades').innerText = s.engine_trades_count ?? 0;
+
+        renderUsersTable();
+        renderUserTradesFeed();
+        renderEngineTradesFeed();
+      } catch (err) {
+        console.error('Admin sync error:', err);
+      }
+    }
+
+    function renderUsersTable() {
+      const q = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
+      const prov = document.getElementById('admin-provider-filter')?.value || 'ALL';
+      const tbody = document.getElementById('admin-users-tbody');
+      const rows = (adminData.users || []).filter(u => {
+        const matchQ = !q || [u.full_name, u.email, u.phone, u.uid].some(v => String(v || '').toLowerCase().includes(q));
+        const matchP = prov === 'ALL' || String(u.auth_provider || '').toLowerCase().includes(prov.toLowerCase());
+        return matchQ && matchP;
+      });
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-500">No users match the current filter.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(u => {
+        const pnl = Number(u.net_pnl_inr || 0);
+        const pnlCls = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-3 px-3">
+              <div class="font-bold text-white">${u.full_name || 'Trader'}</div>
+              <div class="text-[10px] text-slate-500 font-mono">${u.uid}</div>
+            </td>
+            <td class="py-3 px-3 text-slate-300">${u.email || u.phone || '--'}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">${u.auth_provider || 'Email'}</span></td>
+            <td class="py-3 px-3 font-mono text-slate-200">${fmtInr(u.capital)}</td>
+            <td class="py-3 px-3 font-bold text-blue-400">${u.total_trades || 0}</td>
+            <td class="py-3 px-3 font-mono font-bold ${pnlCls}">${fmtInr(pnl)}</td>
+            <td class="py-3 px-3 text-slate-400 text-[11px]">${u.last_login || u.created_at || '--'}</td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="inspectUser('${u.uid}', '${(u.full_name || 'Trader').replace(/'/g, '')}', '${u.email || u.phone || ''}')"
+                class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-[11px] font-bold transition-all">Inspect</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderUserTradesFeed() {
+      const tbody = document.getElementById('admin-user-trades-tbody');
+      const rows = adminData.recent_user_trades || [];
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">No user paper trades recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(t => {
+        const pnl = Number(t.net_pnl_inr || 0);
+        const sideCls = (t.side || '').toUpperCase() === 'BUY' ? 'text-emerald-400' : 'text-rose-400';
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2 px-2">
+              <div class="font-bold text-white">${t.full_name || 'Trader'}</div>
+              <div class="text-[10px] text-slate-500">${t.entry_time || ''}</div>
+            </td>
+            <td class="py-2 px-2">
+              <div class="font-bold text-slate-200">${t.symbol || '--'}</div>
+              <div class="text-[10px] text-slate-400">${t.strategy_name || '--'}</div>
+            </td>
+            <td class="py-2 px-2 font-bold ${sideCls}">${t.side || '--'}</td>
+            <td class="py-2 px-2 font-mono text-slate-300">${t.entry_price || '--'}</td>
+            <td class="py-2 px-2 font-mono font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${t.status === 'OPEN' ? 'OPEN' : fmtInr(pnl)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderEngineTradesFeed() {
+      const tbody = document.getElementById('admin-engine-trades-tbody');
+      const rows = adminData.engine_trades || [];
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">No engine trades yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(t => {
+        const pnl = Number(t.net_pnl_inr || 0);
+        const sideCls = (t.side || '').toUpperCase() === 'BUY' ? 'text-emerald-400' : 'text-rose-400';
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2 px-2 font-mono text-slate-400">#${t.id}</td>
+            <td class="py-2 px-2">
+              <div class="font-bold text-slate-200">${t.symbol || '--'}</div>
+              <div class="text-[10px] text-slate-400">${t.strategy_name || '--'}</div>
+            </td>
+            <td class="py-2 px-2 font-bold ${sideCls}">${t.side || '--'}</td>
+            <td class="py-2 px-2 font-mono text-slate-300">${t.entry_price} → ${t.exit_price || 'OPEN'}</td>
+            <td class="py-2 px-2 font-mono font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtInr(pnl)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function inspectUser(uid, name, contact) {
+      document.getElementById('modal-user-title').innerText = `${name} — Trade & Activity Log`;
+      document.getElementById('modal-user-subtitle').innerText = `${contact} • UID: ${uid}`;
+      const tbody = document.getElementById('modal-user-trades-tbody');
+      tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Loading trades...</td></tr>';
+      document.getElementById('user-modal').classList.remove('hidden');
+      try {
+        const res = await fetch(`${ADMIN_API_BASE}/api/user/trades?uid=${encodeURIComponent(uid)}`);
+        const data = await res.json();
+        const trades = data.trades || [];
+        if (!trades.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-500">No trades recorded for this user yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = trades.map(t => {
+          const pnl = Number(t.net_pnl_inr || 0);
+          return `
+            <tr>
+              <td class="py-2 px-2 text-slate-400 text-[11px]">${t.entry_time || '--'}</td>
+              <td class="py-2 px-2 text-slate-200">${t.strategy_name || '--'}</td>
+              <td class="py-2 px-2 font-bold text-white">${t.symbol || '--'}</td>
+              <td class="py-2 px-2 font-bold ${(t.side || '') === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">${t.side}</td>
+              <td class="py-2 px-2 font-mono text-slate-300">${t.entry_price} → ${t.exit_price || 'OPEN'}</td>
+              <td class="py-2 px-2 text-slate-300">${t.status}</td>
+              <td class="py-2 px-2 font-mono font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtInr(pnl)}</td>
+            </tr>`;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-rose-400">Failed to fetch user trades.</td></tr>';
+      }
+    }
+
+    function exportUsersCsv() {
+      const rows = adminData.users || [];
+      if (!rows.length) return;
+      const headers = ['UID', 'Name', 'Email', 'Phone', 'Provider', 'Capital', 'TotalTrades', 'NetPnL', 'LastLogin'];
+      const csv = [
+        headers.join(','),
+        ...rows.map(u => [u.uid, u.full_name, u.email, u.phone, u.auth_provider, u.capital, u.total_trades, u.net_pnl_inr, u.last_login]
+          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `strikesmart_users_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    if (sessionStorage.getItem('ss_admin_token')) {
+      showAdminApp();
+    }
+  </script>
+</body>
+</html>
