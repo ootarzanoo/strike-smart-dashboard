@@ -2023,6 +2023,10 @@
       setTxt('algo-item-net-1', '₹0.00');
       setTxt('algo-item-sub-2', 'Standby • 0 Trades');
       setTxt('algo-item-brok-2', '₹0.00');
+
+      if (typeof syncOverviewMetricsFromBackend === 'function') {
+        syncOverviewMetricsFromBackend();
+      }
       setTxt('algo-item-net-2', '₹0.00');
 
       setTxt('deploy-current-val', formatted);
@@ -2847,6 +2851,81 @@
       loadStrategyAnalytics();
     }
 
+    async function syncOverviewMetricsFromBackend() {
+      const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'https://34.93.88.6.sslip.io';
+      let user = null;
+      try { user = (typeof checkAuthSession === 'function') ? checkAuthSession() : null; } catch (_) {}
+      const uidParam = (user && user.uid && user.uid !== 'demo_user_101') ? `&uid=${encodeURIComponent(user.uid)}` : '';
+
+      const _getJson = async (url) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const r = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+          if (r.ok) return await r.json();
+        } finally {
+          clearTimeout(t);
+        }
+        return null;
+      };
+
+      let data = null;
+      try {
+        data = await _getJson(`${base}/api/strategy_analytics?strategy=ALL&period=daily${uidParam}`);
+        if (uidParam && (!data || !data.rows || data.rows.length === 0)) {
+          const engData = await _getJson(`${base}/api/strategy_analytics?strategy=ALL&period=daily`);
+          if (engData && engData.rows && engData.rows.length > 0) data = engData;
+        }
+      } catch (_) {}
+
+      if (!data) return;
+
+      const baseFund = Number(currentVirtualBalance || 0);
+      const netPnl = Number(data.net_pnl || 0);
+      const totalCharges = Number(data.total_charges || 0);
+      const totalTrades = Number(data.total_trades || 0);
+      const wins = Number(data.wins || 0);
+      const winRate = Number(data.win_rate || 0);
+
+      let grossWin = 0, grossLoss = 0;
+      (data.rows || []).forEach(r => {
+        if (r.status !== 'CLOSED') return;
+        const g = Number(r.net_pnl_inr || 0) + Number(r.charges_inr || 0);
+        if (g >= 0) grossWin += g; else grossLoss += g;
+      });
+
+      const fmtRupee = (n) => '₹' + Math.abs(Number(n || 0)).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+
+      const netPortfolio = Math.max(0, baseFund + netPnl);
+      setTxt('metric-p-value', fmtRupee(netPortfolio));
+      setTxt('metric-p-sub-fund', `Virtual Fund: ₹${(baseFund / 100000).toFixed(2)}L`);
+      setTxt('metric-p-sub-gain', `${netPnl >= 0 ? '+' : '-'}${fmtRupee(netPnl)} Net`);
+      const roiPct = baseFund > 0 ? ((netPnl / baseFund) * 100).toFixed(2) : '0.00';
+      const pBadge = document.getElementById('metric-p-badge');
+      if (pBadge) {
+        pBadge.innerText = totalTrades > 0 ? `${netPnl >= 0 ? '+' : ''}${roiPct}% Today` : 'Paper Fund Active';
+        pBadge.className = `text-[9px] sm:text-[11px] font-bold px-1.5 sm:px-2.5 py-0.5 rounded-full font-sans whitespace-nowrap text-white ${netPnl >= 0 ? 'bg-[#10b981]' : 'bg-rose-500'}`;
+      }
+
+      setTxt('metric-win-badge', `${winRate}% Win`);
+      setTxt('metric-gross-gain', `+${fmtRupee(grossWin)}`);
+      setTxt('metric-gross-loss', grossLoss < 0 ? `-${fmtRupee(grossLoss)}` : '₹0.00');
+      setTxt('metric-trades-count', `${totalTrades} Trade${totalTrades === 1 ? '' : 's'}`);
+      setTxt('metric-trades-wins', `${wins} Win${wins === 1 ? '' : 's'}`);
+
+      setTxt('metric-tax-value', totalCharges > 0 ? `-${fmtRupee(totalCharges)}` : '₹0.00');
+      setTxt('metric-tax-broker', `Brok: ₹${Math.round(totalCharges * 0.4).toLocaleString('en-IN')}`);
+      setTxt('metric-tax-stt', `STT: ₹${Math.round(totalCharges * 0.6).toLocaleString('en-IN')}`);
+
+      const netEl = document.getElementById('metric-net-value');
+      if (netEl) {
+        netEl.innerText = totalTrades > 0 ? `${netPnl >= 0 ? '+' : '-'}${fmtRupee(netPnl)}` : '₹0.00';
+        netEl.className = `text-xl sm:text-2xl font-black tracking-tight font-mono ${netPnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      }
+      setTxt('metric-net-roi', `ROI: ${roiPct}%`);
+    }
+
     async function loadStrategyAnalytics() {
       const strat = document.getElementById('ledger-strategy-filter')?.value || 'ALL';
       let user = null;
@@ -3607,6 +3686,8 @@
       if (savedTab && document.getElementById(savedTab)) {
         switchTab(savedTab, null);
       }
+      syncOverviewMetricsFromBackend();
+      setInterval(syncOverviewMetricsFromBackend, 10000);
     });
   </script>
 </body>
