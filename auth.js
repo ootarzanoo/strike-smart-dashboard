@@ -167,8 +167,9 @@ async function syncOAuthUserToCloud(name, identifier, provider, uid = null, phot
       }
       localStorage.setItem('strike_smart_user', JSON.stringify(session));
       _saveUserCache(session);
-      if (data.summary) {
-        localStorage.setItem('strike_smart_user_trades', JSON.stringify(data.summary));
+      localStorage.removeItem('strike_smart_user_trades');
+      if (data.summary && session.uid) {
+        localStorage.setItem(`strike_smart_user_trades_${session.uid}`, JSON.stringify(data.summary));
       }
       return session;
     }
@@ -240,8 +241,9 @@ async function loginUserAccount(identifier, password) {
     }
     const session = normalizeUserSession(data.user);
     localStorage.setItem('strike_smart_user', JSON.stringify(session));
-    if (data.summary) {
-      localStorage.setItem('strike_smart_user_trades', JSON.stringify(data.summary));
+    localStorage.removeItem('strike_smart_user_trades');
+    if (data.summary && session.uid) {
+      localStorage.setItem(`strike_smart_user_trades_${session.uid}`, JSON.stringify(data.summary));
     }
     notifyTelegramLogin(session);
     setAuthStatus('✅ Welcome back! Opening Dashboard...', false);
@@ -281,18 +283,11 @@ async function handleGoogleSignIn() {
     }
   } catch (err) {
     console.warn('[AUTH] Firebase popup error:', err.code || err.message);
-    if (err.code === 'auth/unauthorized-domain') {
-      setAuthStatus('Firebase Console me ootarzanoo.github.io ko Authorized Domains me add karein.', true);
-      return;
-    }
-    if (err.code === 'auth/operation-not-allowed') {
-      setAuthStatus('Firebase Console -> Authentication me Google Sign-In ko Enable karein.', true);
-      return;
-    }
     if (err.code === 'auth/popup-closed-by-user') {
       setAuthStatus('Google Sign-In popup band kar diya gaya. Dobara koshish karein.', true);
       return;
     }
+    // Gracefully fall back to Gmail direct sign-in if Firebase OAuth popup returns 500 / domain / config error
   }
 
   // If Firebase key isn't configured yet, use email from login/signup input or prompt cleanly
