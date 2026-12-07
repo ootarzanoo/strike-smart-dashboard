@@ -1159,11 +1159,18 @@
             <!-- TAB 4: ALL 7 STRATEGIES -->
       <div id="tab-all-strategies" class="tab-content space-y-6">
         <div class="bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-5">
-          <div>
-            <h2 class="text-lg font-black text-slate-900">All 7 Algorithmic Strategies</h2>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Verified institutional strategies available in your Paper Trading Simulator. (Futures Min: ₹2,00,000 • Options Buying Min: ₹50,000)
-            </p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-black text-slate-900">All Algorithmic Strategies</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Our Strike Smart Engines &amp; Famous Indian Trader Strategies. (Futures Min: ₹2,00,000 • Options Buying Min: ₹50,000)
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" onclick="setStrategyCategoryFilter('all', this)" class="strat-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer">All</button>
+              <button type="button" onclick="setStrategyCategoryFilter('ours', this)" class="strat-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">Our Strategies</button>
+              <button type="button" onclick="setStrategyCategoryFilter('famous', this)" class="strat-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">Famous Traders</button>
+            </div>
           </div>
 
           <div id="all-strategies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1899,7 +1906,7 @@
           const entryTxt = row.querySelector(`#sb-entry-${rowId}`)?.innerText || '0';
           const exitTxt = exitEl ? exitEl.innerText : '0';
           const pnlTxt = row.querySelector(`#sb-pnl-${rowId}`)?.innerText || '0';
-          const stratTxt = row.getAttribute('data-strategy') || 'Nifty Velocity Pro (5m)';
+          const stratTxt = row.getAttribute('data-strategy') || 'Strike Smart Master Quant Engine';
           const symTxt = row.getAttribute('data-symbol') || 'NIFTY FUT';
           const sideTxt = row.getAttribute('data-side') || 'BUY';
           syncUserTradeToCloud({
@@ -2035,14 +2042,18 @@
     // ALL 7 STRATEGIES CATALOG & MY STRATEGIES SYNC
     // ==========================================
     const STRIKE_SMART_CATALOG = [
-      { id: 'master_quant', name: '0. Strike Smart Master Quant Engine', segment: 'ATM Options (CE/PE) • 5m', desc: 'Auto-Regime Switch: CPR + ORB/VWAP + VWAP ±2σ + Expiry Gamma (LIVE)', minCap: 50000, winRate: '41.2%', tone: 'green', featured: true },
-      { id: 'nifty_velocity', name: '1. Nifty Velocity Pro (5m) [Paused]', segment: 'NSE Futures • 5m', desc: 'VWAP + EMA 9/21 + 3-Stage Trailing SL & Risk Guardrails', minCap: 200000, winRate: '68.9%', tone: 'blue' },
-      { id: 'sensex_titan', name: '2. Sensex Titan Alpha', segment: 'BSE Futures • 5m', desc: 'High-momentum Sensex futures scalper with lunch-hour filter', minCap: 200000, winRate: '75.8%', tone: 'blue' },
-      { id: 'sensex_ce', name: '3. Sensex Bull Strike', segment: 'Call Options (CE)', desc: 'Auto strike selection on strong bullish breakouts', minCap: 50000, winRate: '66.3%', tone: 'green' },
-      { id: 'sensex_pe', name: '4. Sensex Bear Shield', segment: 'Put Options (PE)', desc: 'Buys ATM puts on sharp breakdowns with SL buffer', minCap: 50000, winRate: '65.2%', tone: 'rose' },
-      { id: 'nifty_ce', name: '5. Nifty Bull Surge', segment: 'Call Options (CE)', desc: 'Directional Nifty ATM Call scalper with delta filter', minCap: 50000, winRate: '58.2%', tone: 'green' },
-      { id: 'nifty_pe', name: '6. Nifty Bear Hunt', segment: 'Put Options (PE)', desc: 'Trend breakdown Nifty Put scalper with tight trailing SL', minCap: 50000, winRate: '59.3%', tone: 'rose' },
-      { id: 'sensex_zero_hero', name: '7. Sensex Expiry Zero-Hero', segment: 'Expiry Day Only (1:15-3:00 PM)', desc: '1:3 Risk-Reward Gamma Engine targeting 2x–5x premium on OTM contracts', minCap: 15000, winRate: '55.7%', tone: 'amber', featured: true }
+      { id: 'master_quant', category: 'ours', name: '0. Strike Smart Master Quant Engine', segment: 'ATM Options (CE/PE) • 5m', desc: 'Auto-Regime Switch: CPR + ORB/VWAP + VWAP ±2σ + Expiry Gamma (LIVE)', minCap: 50000, winRate: '41.2%', tone: 'green', featured: true },
+      { id: 'nifty_velocity', category: 'ours', name: '1. Nifty Velocity Pro (5m) [Paused]', segment: 'NSE Futures • 5m', desc: 'VWAP + EMA 9/21 + 3-Stage Trailing SL & Risk Guardrails', minCap: 200000, winRate: '68.9%', tone: 'blue' },
+      { id: 'sensex_titan', category: 'ours', name: '2. Sensex Titan Alpha', segment: 'BSE Futures • 5m', desc: 'High-momentum Sensex futures scalper with lunch-hour filter', minCap: 200000, winRate: '75.8%', tone: 'blue' },
+      { id: 'sensex_ce', category: 'ours', name: '3. Sensex Bull Strike', segment: 'Call Options (CE)', desc: 'Auto strike selection on strong bullish breakouts', minCap: 50000, winRate: '66.3%', tone: 'green' },
+      { id: 'sensex_pe', category: 'ours', name: '4. Sensex Bear Shield', segment: 'Put Options (PE)', desc: 'Buys ATM puts on sharp breakdowns with SL buffer', minCap: 50000, winRate: '65.2%', tone: 'rose' },
+      { id: 'nifty_ce', category: 'ours', name: '5. Nifty Bull Surge', segment: 'Call Options (CE)', desc: 'Directional Nifty ATM Call scalper with delta filter', minCap: 50000, winRate: '58.2%', tone: 'green' },
+      { id: 'nifty_pe', category: 'ours', name: '6. Nifty Bear Hunt', segment: 'Put Options (PE)', desc: 'Trend breakdown Nifty Put scalper with tight trailing SL', minCap: 50000, winRate: '59.3%', tone: 'rose' },
+      { id: 'sensex_zero_hero', category: 'ours', name: '7. Sensex Expiry Zero-Hero', segment: 'Expiry Day Only (1:15-3:00 PM)', desc: '1:3 Risk-Reward Gamma Engine targeting 2x–5x premium on OTM contracts', minCap: 15000, winRate: '55.7%', tone: 'amber' },
+      { id: 'famous_subasish_5ema', category: 'famous', name: 'Subasish Pani — 5 EMA Setup', segment: 'Famous Trader • Options (5m/15m)', desc: 'Latest Alert-Candle shift rule away from 5 EMA; BankNifty 60d backtest +₹40,379 (1:2.5 R:R)', minCap: 50000, winRate: '38.2%', tone: 'green' },
+      { id: 'famous_malkan_rsi', category: 'famous', name: 'Vishal Malkan — 5-Star RSI Range Shift', segment: 'Famous Trader • Momentum (15m/1H)', desc: 'RSI 60+ Bullish / 40- Bearish regime shift with EMA 20 trend filter', minCap: 50000, winRate: '54.0%', tone: 'blue' },
+      { id: 'famous_ghanshyam_orb', category: 'famous', name: 'Ghanshyam Tech — 15m ORB Breakout', segment: 'Famous Trader • Intraday Options (5m)', desc: '9:15–9:30 ORB breakout + VWAP + 1.2x Volume with strict 1:2 R:R', minCap: 50000, winRate: '44.5%', tone: 'green' },
+      { id: 'famous_pr_sundar_condor', category: 'famous', name: 'PR Sundar — Hedged Iron Condor', segment: 'Famous Trader • Option Selling', desc: '09:45 AM defined-risk OTM Iron Condor with delta-rolling adjustments', minCap: 150000, winRate: '71.0%', tone: 'amber' }
     ];
 
     function _getStrategiesKey() {
@@ -2166,12 +2177,29 @@
       }).join('');
     }
 
+    let _strategyCategoryFilter = 'all';
+    function setStrategyCategoryFilter(cat, btn) {
+      _strategyCategoryFilter = cat || 'all';
+      document.querySelectorAll('.strat-cat-btn').forEach(b => {
+        b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        b.classList.add('text-slate-500');
+      });
+      if (btn) {
+        btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        btn.classList.remove('text-slate-500');
+      }
+      renderAllStrategiesUI();
+    }
+
     function renderAllStrategiesUI() {
       const grid = document.getElementById('all-strategies-grid');
       if (!grid) return;
       const myIds = new Set(getMyStrategiesList().map(x => x.id));
+      const items = _strategyCategoryFilter === 'all'
+        ? STRIKE_SMART_CATALOG
+        : STRIKE_SMART_CATALOG.filter(s => s.category === _strategyCategoryFilter);
 
-      grid.innerHTML = STRIKE_SMART_CATALOG.map(s => {
+      grid.innerHTML = items.map(s => {
         const isAdded = myIds.has(s.id);
         const cardSpan = s.featured ? 'md:col-span-2 lg:col-span-3 border-amber-300 bg-amber-50/40' : (isAdded ? 'border-blue-200 bg-blue-50/30' : 'border-slate-200 bg-white');
         const btnHtml = isAdded
