@@ -733,11 +733,11 @@
 
         </div>
 
-        <!-- Two Column View -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Full Width Overview Algos -->
+        <div class="grid grid-cols-1 gap-6">
           
-          <!-- Left 2 Cols: Active Algos -->
-          <div class="lg:col-span-2 bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-4">
+          <!-- Active Algos -->
+          <div class="bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-4">
             <div class="flex items-center justify-between">
               <div>
                 <h3 id="overview-algos-title" class="font-bold text-slate-900 text-base">Your Active Algorithms (Paper Sim)</h3>
@@ -795,66 +795,6 @@
                     <span id="algo-item-net-2" class="font-bold text-emerald-600">+₹25,620</span>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Col: Capital Deployment 3-Ring Widget (User Requested 3 Rounds) -->
-          <div class="bg-white rounded-[28px] p-6 shadow-sm border border-slate-100/80 space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="font-bold text-slate-900 text-sm">Capital Deployment</h3>
-                <p id="deploy-total-text" class="text-[11px] text-slate-400 font-mono">Total Portfolio: ₹2,48,650</p>
-              </div>
-              <span id="deploy-badge" class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg">Paper Sim</span>
-            </div>
-
-            <!-- 3 Concentric Progress Rings (तीन राउंड - User Specified) -->
-            <div class="flex items-center justify-center relative py-2">
-              <svg class="w-44 h-44 transform -rotate-90" viewBox="0 0 120 120">
-                <!-- Round 1: Total Portfolio (Outer Ring) -->
-                <circle cx="60" cy="60" r="50" fill="none" stroke="#F1F5F9" stroke-width="5" />
-                <circle id="deploy-circle-total" cx="60" cy="60" r="50" fill="none" stroke="#3b5bfd" stroke-width="5" stroke-dasharray="314" stroke-dashoffset="0" stroke-linecap="round" />
-                
-                <!-- Round 2: Initial Fund Brought In (Middle Ring) -->
-                <circle cx="60" cy="60" r="38" fill="none" stroke="#F1F5F9" stroke-width="5" />
-                <circle id="deploy-circle-initial" cx="60" cy="60" r="38" fill="none" stroke="#0284c7" stroke-width="5" stroke-dasharray="239" stroke-dashoffset="47" stroke-linecap="round" />
-                
-                <!-- Round 3: Profit Earned / Growth (Inner Ring) -->
-                <circle cx="60" cy="60" r="26" fill="none" stroke="#F1F5F9" stroke-width="5" />
-                <circle id="deploy-circle-profit" cx="60" cy="60" r="26" fill="none" stroke="#10b981" stroke-width="5" stroke-dasharray="163" stroke-dashoffset="123" stroke-linecap="round" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-1 pointer-events-none">
-                <span id="deploy-center-val" class="text-base font-black text-slate-900 font-mono leading-none">₹2.48L</span>
-                <span id="deploy-center-label" class="text-[9px] font-extrabold text-blue-600 uppercase tracking-wider mt-1">Sim Capital</span>
-              </div>
-            </div>
-
-            <!-- 3 Rounds Detail Breakdown (User Requested) -->
-            <div class="space-y-2.5 pt-2 text-xs">
-              <!-- Round 1 -->
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-[#3b5bfd]"></span>
-                  <span class="text-slate-600 font-medium">1. Total Portfolio (कुल पूँजी)</span>
-                </div>
-                <span id="deploy-current-val" class="font-bold text-slate-900 font-mono">₹2,48,650</span>
-              </div>
-              <!-- Round 2 -->
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-[#0284c7]"></span>
-                  <span class="text-slate-600 font-medium">2. Initial Fund (शुरुआती फंड)</span>
-                </div>
-                <span id="deploy-initial-val" class="font-bold text-slate-800 font-mono">₹2,00,000</span>
-              </div>
-              <!-- Round 3 -->
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                  <span class="text-slate-600 font-medium">3. Profit Earned (कमाया लाभ)</span>
-                </div>
-                <span id="deploy-profit-val" class="font-bold text-emerald-600 font-mono">+₹48,650 <span class="text-[10px] text-emerald-500 font-sans font-semibold">(+24.3%)</span></span>
               </div>
             </div>
           </div>
