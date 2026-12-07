@@ -743,7 +743,7 @@
                 <h3 id="overview-algos-title" class="font-bold text-slate-900 text-sm">Today's Live Algo Trades</h3>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  Active: Nifty Velocity Pro (5m)
+                  Active: Strike Smart Master Quant Engine (ATM Options)
                 </span>
               </div>
               <button onclick="switchTab('tab-my-strategies')" class="text-xs font-bold text-[#3b5bfd] hover:underline">
@@ -2035,7 +2035,8 @@
     // ALL 7 STRATEGIES CATALOG & MY STRATEGIES SYNC
     // ==========================================
     const STRIKE_SMART_CATALOG = [
-      { id: 'nifty_velocity', name: '1. Nifty Velocity Pro (5m)', segment: 'NSE Futures • 5m', desc: 'VWAP + EMA 9/21 + 3-Stage Trailing SL & Risk Guardrails', minCap: 200000, winRate: '68.9%', tone: 'blue' },
+      { id: 'master_quant', name: '0. Strike Smart Master Quant Engine', segment: 'ATM Options (CE/PE) • 5m', desc: 'Auto-Regime Switch: CPR + ORB/VWAP + VWAP ±2σ + Expiry Gamma (LIVE)', minCap: 50000, winRate: '41.2%', tone: 'green', featured: true },
+      { id: 'nifty_velocity', name: '1. Nifty Velocity Pro (5m) [Paused]', segment: 'NSE Futures • 5m', desc: 'VWAP + EMA 9/21 + 3-Stage Trailing SL & Risk Guardrails', minCap: 200000, winRate: '68.9%', tone: 'blue' },
       { id: 'sensex_titan', name: '2. Sensex Titan Alpha', segment: 'BSE Futures • 5m', desc: 'High-momentum Sensex futures scalper with lunch-hour filter', minCap: 200000, winRate: '75.8%', tone: 'blue' },
       { id: 'sensex_ce', name: '3. Sensex Bull Strike', segment: 'Call Options (CE)', desc: 'Auto strike selection on strong bullish breakouts', minCap: 50000, winRate: '66.3%', tone: 'green' },
       { id: 'sensex_pe', name: '4. Sensex Bear Shield', segment: 'Put Options (PE)', desc: 'Buys ATM puts on sharp breakdowns with SL buffer', minCap: 50000, winRate: '65.2%', tone: 'rose' },
