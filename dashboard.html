@@ -1398,7 +1398,13 @@
       toggleMobileSidebar(false);
       syncMobileQuickTabs(tabId);
       if (tabId === 'tab-trade-ledger' && typeof loadStrategyAnalytics === 'function') { loadStrategyAnalytics(); }
-      if (tabId === 'tab-live-chart' && typeof loadTradingViewChart === 'function') { loadTradingViewChart(); }
+      if (tabId === 'tab-live-chart') {
+        if (ssChartInstance && ssCandleSeries) {
+          setTimeout(() => { _resizeLiveChart(); _refreshLiveChartInPlace(); }, 40);
+        } else if (typeof loadTradingViewChart === 'function') {
+          loadTradingViewChart();
+        }
+      }
     }
 
     // Mobile Sidebar Drawer Controller
@@ -3247,6 +3253,7 @@
     let ssExtraSeries = [];
     let ssIndicatorRefs = { ema9: null, ema21: null, vwap: null, vol: null };
     let ssLivePollTimer = null;
+    const ssSavedZoomByKey = {};
 
     function _setChartFeedBadge(isLive, labelText) {
       const badge = document.getElementById('chart-feed-badge');
@@ -3595,7 +3602,16 @@
       candleSeries.setData(bars);
       _updateChartRsiAdx(bars);
       renderChartIndicatorsOnly();
-      chart.timeScale().fitContent();
+
+      const zoomKey = `${currentChartSymbol}_${currentChartTf}`;
+      if (ssSavedZoomByKey[zoomKey]) {
+        chart.timeScale().setVisibleLogicalRange(ssSavedZoomByKey[zoomKey]);
+      } else {
+        chart.timeScale().fitContent();
+      }
+      chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+        if (range) ssSavedZoomByKey[zoomKey] = range;
+      });
 
       const _fmtBarTime = (t) => {
         if (typeof t === 'string') return t;
