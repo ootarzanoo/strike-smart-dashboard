@@ -1167,7 +1167,12 @@
             <div class="flex flex-wrap items-center gap-2.5">
               <!-- Strategy Filter Dropdown -->
               <select id="ledger-strategy-filter" onchange="loadStrategyAnalytics()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
-                <option value="ALL">All Strategies (7)</option>
+                <option value="ALL">All Strategies (Live)</option>
+                <option value="0_Strike_Smart_Master_Quant_Engine">0. Strike Smart Master Quant Engine</option>
+                <option value="Subasish_Pani_5_EMA">Subasish Pani — 5 EMA Setup</option>
+                <option value="Vishal_Malkan_RSI_Shift">Vishal Malkan — RSI Range Shift</option>
+                <option value="Ghanshyam_Tech_15m_ORB">Ghanshyam Tech — 15m ORB</option>
+                <option value="PR_Sundar_Hedged_Strangle">PR Sundar — Hedged Strangle</option>
                 <option value="Nifty Velocity Pro">Nifty Velocity Pro (5m)</option>
                 <option value="Sensex Titan Alpha">Sensex Titan Alpha</option>
                 <option value="Sensex Bull Strike">Sensex Bull Strike (CE)</option>
@@ -2049,6 +2054,42 @@
       return [{ id: 'nifty_velocity', lots: 1, active: true }];
     }
 
+    async function pushMyStrategiesToServer(list) {
+      try {
+        const u = (typeof checkAuthSession === 'function') ? checkAuthSession() : null;
+        if (!u || !u.uid || u.uid === 'demo_user_101') return;
+        const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'https://34.93.88.6.sslip.io';
+        await fetch(`${base}/api/user/strategies`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: u.uid, strategies: list })
+        });
+      } catch (_) {}
+    }
+
+    async function syncUserStrategiesWithServer() {
+      try {
+        const u = (typeof checkAuthSession === 'function') ? checkAuthSession() : null;
+        if (!u || !u.uid || u.uid === 'demo_user_101') return;
+        const base = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'https://34.93.88.6.sslip.io';
+        const res = await fetch(`${base}/api/user/strategies?uid=${encodeURIComponent(u.uid)}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const localList = getMyStrategiesList();
+          if (Array.isArray(data.strategies) && data.strategies.length > 0) {
+            localStorage.setItem(_getStrategiesKey(), JSON.stringify(data.strategies));
+            if (typeof renderAllStrategiesUI === 'function') renderAllStrategiesUI();
+            if (typeof renderMyStrategiesUI === 'function') renderMyStrategiesUI();
+          } else if (localList.length > 0) {
+            await pushMyStrategiesToServer(localList);
+          }
+        }
+      } catch (_) {}
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('DOMContentLoaded', () => { setTimeout(syncUserStrategiesWithServer, 600); });
+    }
+
     function saveMyStrategiesList(list) {
       localStorage.setItem(_getStrategiesKey(), JSON.stringify(list));
       const badge = document.getElementById('active-badge');
@@ -2056,6 +2097,7 @@
         const activeCount = list.filter(x => x.active).length;
         badge.innerText = `${activeCount} Active`;
       }
+      pushMyStrategiesToServer(list);
     }
 
     function addStrategyToMyList(id) {
