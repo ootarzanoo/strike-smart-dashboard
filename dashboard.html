@@ -490,6 +490,14 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
               <span>Live Charts</span>
             </button>
+
+            <button onclick="switchTab('tab-pro-league', this)" class="nav-btn w-full text-left text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold transition-all">
+              <div class="flex items-center gap-3">
+                <span class="text-sm">🏁</span>
+                <span>Pro Trader League</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-black">LIVE</span>
+            </button>
           </nav>
         </div>
 
@@ -621,6 +629,9 @@
         </button>
         <button onclick="switchTab('tab-all-strategies', this); syncMobileQuickTabs('tab-all-strategies')" class="mobile-q-tab px-3 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5 transition-all flex-shrink-0" data-tab="tab-all-strategies">
           <span>🧩</span><span>All 7 Algos</span>
+        </button>
+        <button onclick="switchTab('tab-pro-league', this); syncMobileQuickTabs('tab-pro-league')" class="mobile-q-tab px-3 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5 transition-all flex-shrink-0" data-tab="tab-pro-league">
+          <span>🏁</span><span>Pro League</span>
         </button>
       </div>
 
@@ -1332,6 +1343,58 @@
         </div>
       </div>
 
+      <!-- ===================================================================== -->
+      <!-- TAB 7: PRO TRADER LEAGUE (FAMOUS 4 COMPETITION ARENA)                 -->
+      <!-- ===================================================================== -->
+      <div id="tab-pro-league" class="tab-content space-y-5">
+        <div class="bg-white rounded-[28px] p-5 sm:p-6 card-shadow border border-slate-100 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-black text-slate-900">🏁 PRO TRADER LEAGUE — Live Competition</h2>
+              <p class="text-xs text-slate-500">Today &amp; Weekly verified trade performance (Net P&amp;L after Apr 2026 F&amp;O charges • User ₹7L fund untouched).</p>
+            </div>
+            <div class="flex gap-1.5 text-xs font-bold">
+              <button onclick="setProLeaguePeriod('today')" class="pl-period-btn px-3.5 py-1.5 rounded-xl bg-[#3b5bfd] text-white" data-p="today">Today</button>
+              <button onclick="setProLeaguePeriod('weekly')" class="pl-period-btn px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600" data-p="weekly">Weekly</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-slate-50 rounded-2xl p-3 border border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="setProLeagueTrader('ALL')" id="pl-all-traders-btn" class="px-3 py-1.5 rounded-xl bg-[#3b5bfd] text-white font-bold">👥 All 4 Traders</button>
+              <span class="text-slate-400">Click any Trader Card below to filter their trades</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-500 mr-1">Index:</span>
+              <button onclick="setProLeagueIndex('ALL')" class="pl-idx-btn px-2.5 py-1 rounded-lg bg-[#3b5bfd] text-white font-bold" data-i="ALL">All</button>
+              <button onclick="setProLeagueIndex('NIFTY')" class="pl-idx-btn px-2.5 py-1 rounded-lg bg-white text-slate-600 border border-slate-200 font-semibold" data-i="NIFTY">NIFTY</button>
+              <button onclick="setProLeagueIndex('BANKNIFTY')" class="pl-idx-btn px-2.5 py-1 rounded-lg bg-white text-slate-600 border border-slate-200 font-semibold" data-i="BANKNIFTY">BANKNIFTY</button>
+              <button onclick="setProLeagueIndex('SENSEX')" class="pl-idx-btn px-2.5 py-1 rounded-lg bg-white text-slate-600 border border-slate-200 font-semibold" data-i="SENSEX">SENSEX</button>
+            </div>
+          </div>
+
+          <div id="pl-dash-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="bg-white rounded-[28px] card-shadow border border-slate-100 overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-100">
+              <tr>
+                <th class="px-4 py-3">#</th>
+                <th class="px-4 py-3">Strategy</th>
+                <th class="px-4 py-3">Segment</th>
+                <th class="px-4 py-3">Entry</th>
+                <th class="px-4 py-3">SL</th>
+                <th class="px-4 py-3">Target</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Net P&amp;L</th>
+              </tr>
+            </thead>
+            <tbody id="pl-dash-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
     </main>
   </div>
 </div>
@@ -1373,7 +1436,8 @@
         'tab-sandbox-engine': 'Sandbox Engine',
         'tab-all-strategies': 'All Strategies',
         'tab-trade-ledger': 'Trade Ledger',
-        'tab-live-chart': 'Live Market Charts'
+        'tab-live-chart': 'Live Market Charts',
+        'tab-pro-league': 'Pro Trader League'
       };
       if (titles[tabId]) {
         const titleEl = document.getElementById('page-title');
@@ -1386,6 +1450,7 @@
       toggleMobileSidebar(false);
       syncMobileQuickTabs(tabId);
       if (tabId === 'tab-trade-ledger' && typeof loadStrategyAnalytics === 'function') { loadStrategyAnalytics(); }
+      if (tabId === 'tab-pro-league' && typeof loadProTraderLeague === 'function') { loadProTraderLeague(); }
       if (tabId === 'tab-live-chart') {
         if (ssChartInstance && ssCandleSeries) {
           setTimeout(() => { _resizeLiveChart(); _refreshLiveChartInPlace(); }, 40);
@@ -3711,6 +3776,107 @@
       }
     });
 
+    // =========================================================================
+    // PRO TRADER LEAGUE CONTROLLER
+    // =========================================================================
+    let plDashPeriod = 'today';
+    let plDashTrader = 'ALL';
+    let plDashIndex = 'ALL';
+    let plDashTimer = null;
+
+    function fmtPlInr(v) {
+      const n = Number(v || 0);
+      return (n >= 0 ? '+' : '-') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
+    }
+
+    function setProLeaguePeriod(p) {
+      plDashPeriod = p;
+      document.querySelectorAll('.pl-period-btn').forEach(b => {
+        b.className = b.dataset.p === p
+          ? 'pl-period-btn px-3.5 py-1.5 rounded-xl bg-[#3b5bfd] text-white'
+          : 'pl-period-btn px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600';
+      });
+      loadProTraderLeague();
+    }
+
+    function setProLeagueTrader(key) {
+      plDashTrader = (key !== 'ALL' && plDashTrader === key) ? 'ALL' : key;
+      const allBtn = document.getElementById('pl-all-traders-btn');
+      if (allBtn) {
+        allBtn.className = plDashTrader === 'ALL'
+          ? 'px-3 py-1.5 rounded-xl bg-[#3b5bfd] text-white font-bold'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200';
+      }
+      loadProTraderLeague();
+    }
+
+    function setProLeagueIndex(idx) {
+      plDashIndex = idx;
+      document.querySelectorAll('.pl-idx-btn').forEach(b => {
+        b.className = b.dataset.i === idx
+          ? 'pl-idx-btn px-2.5 py-1 rounded-lg bg-[#3b5bfd] text-white font-bold'
+          : 'pl-idx-btn px-2.5 py-1 rounded-lg bg-white text-slate-600 border border-slate-200 font-semibold';
+      });
+      loadProTraderLeague();
+    }
+
+    async function loadProTraderLeague() {
+      try {
+        const url = `https://34.93.88.6.sslip.io/api/pro_league/summary?period=${encodeURIComponent(plDashPeriod)}&trader=${encodeURIComponent(plDashTrader)}&index=${encodeURIComponent(plDashIndex)}`;
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data || !data.ok) return;
+
+        const cardsEl = document.getElementById('pl-dash-cards');
+        const tbodyEl = document.getElementById('pl-dash-tbody');
+        if (cardsEl && Array.isArray(data.leaderboard)) {
+          cardsEl.innerHTML = data.leaderboard.map(t => {
+            const isSel = plDashTrader === t.key;
+            const borderCls = isSel ? 'border-2 border-[#3b5bfd] ring-2 ring-[#3b5bfd]/20' : 'border border-slate-200 hover:border-slate-300';
+            const pnlCol = Number(t.net_pnl || 0) >= 0 ? 'text-emerald-600' : 'text-rose-600';
+            return `
+              <button type="button" onclick="setProLeagueTrader('${t.key}')" class="text-left bg-white rounded-2xl p-4 ${borderCls} shadow-sm space-y-1.5 transition-all cursor-pointer">
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-[#3b5bfd]">#${t.rank} Rank</span>
+                  <span class="text-slate-400">${Number(t.win_rate || 0).toFixed(1)}% WR</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <img src="assets/traders/${t.photo}" alt="${t.name}" class="w-9 h-9 rounded-full object-cover object-top shrink-0 aspect-square border border-slate-200 bg-white" />
+                  <div class="min-w-0">
+                    <div class="font-black text-slate-900 truncate">${t.name}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${t.strategy}</div>
+                  </div>
+                </div>
+                <div class="text-xs text-slate-500">${t.trades} Trades (${t.wins}W / ${t.losses}L) &bull; ${Number(t.pts || 0) >= 0 ? '+' : ''}${Number(t.pts || 0).toFixed(1)} pts</div>
+                <div class="font-mono font-black text-lg ${pnlCol}">${fmtPlInr(t.net_pnl)}</div>
+              </button>`;
+          }).join('');
+        }
+
+        if (tbodyEl) {
+          const rows = Array.isArray(data.trades) ? data.trades : [];
+          tbodyEl.innerHTML = rows.length ? rows.map((tr, idx) => {
+            const pnl = Number(tr.net_pnl || 0);
+            const statusCls = tr.status === 'RUNNING' ? 'bg-blue-100 text-blue-700' : (pnl >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700');
+            return `
+              <tr>
+                <td class="px-4 py-3 font-mono font-bold text-slate-500">${idx + 1}</td>
+                <td class="px-4 py-3 font-bold text-slate-800">${tr.strategy}</td>
+                <td class="px-4 py-3 font-semibold text-slate-900">${tr.segment}</td>
+                <td class="px-4 py-3 font-mono">${Number(tr.entry || 0).toFixed(1)}</td>
+                <td class="px-4 py-3 font-mono text-rose-600">${Number(tr.sl || 0).toFixed(1)}</td>
+                <td class="px-4 py-3 font-mono text-emerald-600">${Number(tr.target || 0).toFixed(1)}</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusCls}">${tr.status}</span></td>
+                <td class="px-4 py-3 text-right font-mono font-black ${pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtPlInr(pnl)}</td>
+              </tr>`;
+          }).join('') : '<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">No Pro Trader League trades match this filter yet.</td></tr>';
+        }
+      } catch (e) {
+        // ignore transient network errors
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       const hashTab = (window.location.hash || '').replace('#', '');
       let savedTab = hashTab;
@@ -3722,6 +3888,11 @@
       }
       syncOverviewMetricsFromBackend();
       setInterval(syncOverviewMetricsFromBackend, 10000);
+      setInterval(() => {
+        if (document.getElementById('tab-pro-league')?.classList.contains('active')) {
+          loadProTraderLeague();
+        }
+      }, 2000);
     });
   </script>
 </body>
